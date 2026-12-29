@@ -21,13 +21,14 @@ import {
   buildMealThumbUrl,
   filterMealsByCategory,
   getRandomMeal,
+  listExploreMeals,
   listMealCategories,
   MEALDB_QUERY_KEYS,
   type MealSummary,
   searchMealsByName,
 } from '@/services/mealDbService';
 
-const DEFAULT_CATEGORY = 'Chicken';
+const DEFAULT_CATEGORY = 'All';
 const SEARCH_DEBOUNCE_MS = 350;
 const SKELETON_ROWS = ['row-1', 'row-2', 'row-3'] as const;
 
@@ -84,20 +85,26 @@ export default function ExploreScreen() {
   });
 
   const categoryNames = useMemo(() => {
-    const names = categoriesQuery.data?.map((category) => category.name) ?? [];
-    return names.length > 0 ? names : [DEFAULT_CATEGORY];
+    const remoteNames =
+      categoriesQuery.data?.map((category) => category.name) ?? [];
+    return [DEFAULT_CATEGORY, ...remoteNames];
   }, [categoriesQuery.data]);
 
   const isSearching = debouncedQuery.length > 0;
+  const isShowingAll = !isSearching && selectedCategory === DEFAULT_CATEGORY;
 
   const mealsQuery = useQuery({
     queryKey: isSearching
       ? MEALDB_QUERY_KEYS.search(debouncedQuery)
-      : MEALDB_QUERY_KEYS.category(selectedCategory),
+      : isShowingAll
+        ? MEALDB_QUERY_KEYS.all
+        : MEALDB_QUERY_KEYS.category(selectedCategory),
     queryFn: ({ signal }) =>
       isSearching
         ? searchMealsByName(debouncedQuery, { signal })
-        : filterMealsByCategory(selectedCategory, { signal }),
+        : isShowingAll
+          ? listExploreMeals({ signal })
+          : filterMealsByCategory(selectedCategory, { signal }),
     enabled: !isOffline,
   });
 
@@ -260,7 +267,7 @@ export default function ExploreScreen() {
                     variant="none"
                     className="flex-1 overflow-hidden rounded-2xl border border-border bg-surface"
                   >
-                    <SkeletonGroup.Item className="aspect-[4/3] w-full bg-surface-secondary" />
+                    <SkeletonGroup.Item className="aspect-square w-full bg-surface-secondary" />
                     <View className="gap-1.5 p-3">
                       <SkeletonGroup.Item className="h-4 w-4/5 rounded-lg bg-surface-secondary" />
                       <SkeletonGroup.Item className="h-4 w-1/2 rounded-full bg-surface-secondary" />
@@ -321,7 +328,12 @@ export default function ExploreScreen() {
                 <RecipeCard
                   variant="grid"
                   title={item.meal.title}
-                  category={item.meal.category ?? selectedCategory}
+                  category={
+                    isSearching || isShowingAll
+                      ? (item.meal.category ?? '')
+                      : ''
+                  }
+                  area={isSearching || isShowingAll ? item.meal.area : null}
                   imageUri={buildMealThumbUrl(item.meal.imageUri, 'medium')}
                   onPress={() =>
                     router.push({

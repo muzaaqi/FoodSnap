@@ -39,6 +39,7 @@ export function RecipeCard({
   const mutedColor = typeof mutedValue === 'string' ? mutedValue : undefined;
 
   if (variant === 'grid') {
+    const hasMetadata = Boolean(category) || Boolean(area);
     return (
       <Pressable
         accessibilityRole="button"
@@ -46,7 +47,7 @@ export function RecipeCard({
         onPress={onPress}
         className="flex-1 overflow-hidden rounded-2xl border border-border bg-surface"
       >
-        <View className="aspect-[4/3] w-full bg-surface-secondary">
+        <View className="aspect-square w-full bg-surface-secondary">
           <Image
             source={imageUri ? { uri: imageUri } : recipePlaceholder}
             placeholder={recipePlaceholder}
@@ -64,14 +65,28 @@ export function RecipeCard({
             {title}
           </Text>
 
-          <View className="self-start rounded-full bg-surface-secondary px-2 py-0.5">
-            <Text
-              numberOfLines={1}
-              className="font-sans-semibold text-xs text-foreground"
-            >
-              {category}
-            </Text>
-          </View>
+          {hasMetadata && (
+            <View className="flex-row flex-wrap items-center gap-1.5">
+              {Boolean(category) && (
+                <View className="self-start rounded-full bg-surface-secondary px-2 py-0.5">
+                  <Text
+                    numberOfLines={1}
+                    className="font-sans-semibold text-xs text-foreground"
+                  >
+                    {category}
+                  </Text>
+                </View>
+              )}
+              {Boolean(area) && (
+                <Text
+                  numberOfLines={1}
+                  className="font-sans-medium text-xs text-muted"
+                >
+                  {area}
+                </Text>
+              )}
+            </View>
+          )}
         </View>
       </Pressable>
     );

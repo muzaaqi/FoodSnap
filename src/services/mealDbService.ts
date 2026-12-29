@@ -26,6 +26,7 @@ export const THEMEALDB_ATTRIBUTION =
 const DEFAULT_TIMEOUT_MS = 10000;
 
 export const MEALDB_QUERY_KEYS = {
+  all: ['mealdb', 'all'] as const,
   categories: ['mealdb', 'categories'] as const,
   search: (query: string) => ['mealdb', 'search', query] as const,
   category: (category: string) => ['mealdb', 'category', category] as const,
@@ -120,6 +121,23 @@ function readMealsArray(payload: Record<string, unknown>): MealDbRawMeal[] {
   );
 }
 
+export async function listExploreMeals(
+  options?: MealDbRequestOptions,
+): Promise<MealSummary[]> {
+  const payload = await fetchMealDbJson('search.php?s=', options);
+  const rawMeals = readMealsArray(payload);
+  const summaries: MealSummary[] = [];
+
+  for (const rawMeal of rawMeals) {
+    const summary = mapRawMealToSummary(rawMeal);
+    if (summary?.imageUri) {
+      summaries.push(summary);
+    }
+  }
+
+  return summaries;
+}
+
 export async function searchMealsByName(
   query: string,
   options?: MealDbRequestOptions,
@@ -138,7 +156,7 @@ export async function searchMealsByName(
 
   for (const rawMeal of rawMeals) {
     const summary = mapRawMealToSummary(rawMeal);
-    if (summary) {
+    if (summary?.imageUri) {
       summaries.push(summary);
     }
   }
