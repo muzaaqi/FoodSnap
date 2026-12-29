@@ -20,7 +20,7 @@ Complete **Phase 0 (Foundation)** first so all teammates branch from a working n
 | **Foundation** | Setup, tokens, DB migration wiring, theme persistence, tab/stack shell, shared UI primitives | `global.css`, `src/db/`, `src/store/`, `src/app/_layout.tsx`, `src/app/(tabs)/_layout.tsx`, `src/components/` | `feat/foundation-shell` | Pilot | Done |
 | **Slice 1: My Recipes** | Local SQLite CRUD service, sample seed data, Home screen (`My Recipes`) | `src/services/recipeService.ts`, `src/app/(tabs)/index.tsx` | `feat/my-recipes` | Member 1 | Done |
 | **Slice 2: Explore** | TheMealDB V1 API client, ingredient mapper, Explore screen (`Explore`) with offline handling | `src/services/mealDbService.ts`, `src/app/(tabs)/explore.tsx` | `feat/explore-themealdb` | Member 2 | Done |
-| **Slice 3: Add / Edit Recipe** | Camera/gallery picker, image compression & permanent storage, TanStack Form + Zod recipe editor | `src/services/imageStorage.ts`, `src/lib/validation.ts`, `src/app/recipe/form.tsx` | `feat/recipe-form-camera` | Member 3 | Todo |
+| **Slice 3: Add / Edit Recipe** | Camera/gallery picker, image compression & permanent storage, TanStack Form + Zod recipe editor | `src/services/imageStorage.ts`, `src/lib/validation.ts`, `src/app/recipe/form.tsx` | `feat/recipe-form-camera` | Member 3 | In Progress |
 | **Slice 4: Detail + Settings** | Unified Recipe Detail screen (local + online `lookup.php` preview + Save to My Recipes), Settings / About screen | `src/app/recipe/[id].tsx`, `src/app/(tabs)/settings.tsx` | `feat/detail-and-settings` | Member 4 / Pilot | Todo |
 
 ---
@@ -75,10 +75,10 @@ Create only shared components needed by two or more screens, following `DESIGN.m
 - [x] Implement `mapMealToRecipeInput(meal)` converting a full `lookup.php` response into a valid `createRecipe` payload preserving `idMeal`, `strMealThumb`, `strArea`, `strSource`, and `strYoutube`
 
 ### Slice 3 — Camera, Gallery and Permanent Image Storage (`src/services/imageStorage.ts`)
-- [ ] Implement `captureRecipePhoto()` requesting camera permission via `expo-image-picker`, returning structured status (`granted` | `denied` | `cancelled`) so the UI shows a calm fallback when denied
-- [ ] Implement `pickRecipePhotoFromGallery()` using `expo-image-picker` media library
-- [ ] Optionally resize/compress large camera photos via `expo-image-manipulator` (max width ~1400px, JPEG quality ~0.8) before copying to `Paths.document`
-- [ ] Verify `saveImagePermanently(tempUri)` and `deleteStoredImage(uri)` work reliably across app restarts using `expo-file-system` SDK 58 (`File`, `Directory`, `Paths`)
+- [x] Implement `captureRecipePhoto()` requesting camera permission via `expo-image-picker`, returning structured status (`granted` | `denied` | `cancelled`) so the UI shows a calm fallback when denied
+- [x] Implement `pickRecipePhotoFromGallery()` using `expo-image-picker` media library
+- [x] Optionally resize/compress large camera photos via `expo-image-manipulator` (max width ~1400px, JPEG quality ~0.8) before copying to `Paths.document`
+- [x] Verify `saveImagePermanently(tempUri)` and `deleteStoredImage(uri)` work reliably across app restarts using `expo-file-system` SDK 58 (`File`, `Directory`, `Paths`)
 
 ---
 
