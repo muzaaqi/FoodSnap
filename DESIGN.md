@@ -106,10 +106,11 @@ Fonts are bundled via `@expo-google-fonts/fredoka` and `@expo-google-fonts/nunit
 - **Home / My Recipes (`My Recipes`):**
   - Top header with screen title and quick `+` add action.
   - Real-time search input and horizontal scrollable filter chip row (`All`, `Favorites`, `Main Course`, `Snack`, `Dessert`, `Drink`).
-  - Recipe card list (`bg-surface`, `border border-border`, `rounded-2xl`) showing `expo-image` thumbnail, title, category pill, cooking time, source badge (`Local` or `TheMealDB`), and favorite toggle.
+  - Single-column recipe card list (`bg-surface`, `border border-border`, `rounded-2xl`) for full metadata (`expo-image` thumbnail, title, category pill, cooking time, `Local` / `TheMealDB` badge, and one-handed favorite toggle).
   - Empty state renders directly on `--background` (no card or border container), centered vertically and horizontally, with a sketchy icon above the `font-display` title, one concise helper line, and primary/secondary CTAs (`Add Recipe` and `Explore Online`).
 - **Explore Online Recipes (`Explore`):**
   - Search bar (`search.php?s=`), horizontal category filter chips (`filter.php?c=`), and a `Surprise Me` (`random.php`) action.
+  - Balanced 2-column discovery grid (`RecipeCard` `variant="grid"`) with `aspect-[4/3]` photo on top, title (`numberOfLines={2}`) and single category pill below on `bg-surface` (never overlay text on dish photography, and omit repeated per-card `TheMealDB` badges).
   - Offline/network error state renders a calm `bg-warning-soft` notice with a retry action and direct shortcut back to `My Recipes`.
   - Subtle `bg-surface-secondary` attribution footer displaying `Recipe data and imagery: TheMealDB (https://www.themealdb.com/)` with clickable `text-link`.
 - **Recipe Detail Screen:**
