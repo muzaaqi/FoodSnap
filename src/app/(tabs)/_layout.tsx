@@ -1,8 +1,11 @@
 import { BookOpen, Compass, Settings } from '@sketchyicons/react-native';
 import { Tabs } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 
 export default function TabsLayout() {
+  const insets = useSafeAreaInsets();
+  const bottomPadding = Math.max(insets.bottom, 10);
   const [surfaceValue, borderValue, accentValue, mutedValue] = useCSSVariable([
     '--color-surface',
     '--color-border',
@@ -26,6 +29,9 @@ export default function TabsLayout() {
           backgroundColor: surfaceColor,
           borderTopColor: borderColor,
           borderTopWidth: 1,
+          height: 60 + bottomPadding,
+          paddingTop: 8,
+          paddingBottom: bottomPadding,
         },
         tabBarLabelStyle: {
           fontFamily: 'Nunito_600SemiBold',
