@@ -1,16 +1,314 @@
-import { Text, View } from 'react-native';
+import {
+  CircleAlert,
+  Search,
+  Shuffle,
+  WifiOff,
+} from '@sketchyicons/react-native';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { ImpactFeedbackStyle, impactAsync } from 'expo-haptics';
+import { useNetworkState } from 'expo-network';
+import { router } from 'expo-router';
+import { SearchField, SkeletonGroup } from 'heroui-native';
+import { useEffect, useMemo, useState } from 'react';
+import { FlatList, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useCSSVariable } from 'uniwind';
+import { CategoryChips } from '@/components/CategoryChips';
+import { EmptyState } from '@/components/EmptyState';
+import { RecipeCard } from '@/components/RecipeCard';
+import { TheMealDbAttribution } from '@/components/TheMealDbAttribution';
+import {
+  buildMealThumbUrl,
+  filterMealsByCategory,
+  getRandomMeal,
+  listMealCategories,
+  MEALDB_QUERY_KEYS,
+  searchMealsByName,
+} from '@/services/mealDbService';
+
+const DEFAULT_CATEGORY = 'Chicken';
+const SEARCH_DEBOUNCE_MS = 350;
+const SKELETON_PLACEHOLDERS = ['first', 'second', 'third'] as const;
 
 export default function ExploreScreen() {
+  const networkState = useNetworkState();
+  const isOffline =
+    networkState.isConnected === false ||
+    networkState.isInternetReachable === false;
+
+  const [searchText, setSearchText] = useState('');
+  const [debouncedQuery, setDebouncedQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState(DEFAULT_CATEGORY);
+
+  const [
+    accentForegroundValue,
+    dangerValue,
+    mutedValue,
+    warningSoftForegroundValue,
+  ] = useCSSVariable([
+    '--color-accent-foreground',
+    '--color-danger',
+    '--color-muted',
+    '--color-warning-soft-foreground',
+  ]);
+  const accentForegroundColor =
+    typeof accentForegroundValue === 'string'
+      ? accentForegroundValue
+      : undefined;
+  const dangerColor = typeof dangerValue === 'string' ? dangerValue : undefined;
+  const mutedColor = typeof mutedValue === 'string' ? mutedValue : undefined;
+  const warningColor =
+    typeof warningSoftForegroundValue === 'string'
+      ? warningSoftForegroundValue
+      : undefined;
+
+  useEffect(() => {
+    const timerId = setTimeout(() => {
+      setDebouncedQuery(searchText.trim());
+    }, SEARCH_DEBOUNCE_MS);
+    return () => {
+      clearTimeout(timerId);
+    };
+  }, [searchText]);
+
+  const categoriesQuery = useQuery({
+    queryKey: MEALDB_QUERY_KEYS.categories,
+    queryFn: ({ signal }) => listMealCategories({ signal }),
+    enabled: !isOffline,
+    staleTime: 60 * 60 * 1000,
+  });
+
+  const categoryNames = useMemo(() => {
+    const names = categoriesQuery.data?.map((category) => category.name) ?? [];
+    return names.length > 0 ? names : [DEFAULT_CATEGORY];
+  }, [categoriesQuery.data]);
+
+  const isSearching = debouncedQuery.length > 0;
+
+  const mealsQuery = useQuery({
+    queryKey: isSearching
+      ? MEALDB_QUERY_KEYS.search(debouncedQuery)
+      : MEALDB_QUERY_KEYS.category(selectedCategory),
+    queryFn: ({ signal }) =>
+      isSearching
+        ? searchMealsByName(debouncedQuery, { signal })
+        : filterMealsByCategory(selectedCategory, { signal }),
+    enabled: !isOffline,
+  });
+
+  const randomMealMutation = useMutation({
+    mutationFn: () => getRandomMeal(),
+    onSuccess: (meal) => {
+      if (meal) {
+        router.push({
+          pathname: '/recipe/[id]',
+          params: { id: meal.idMeal, source: 'themealdb' },
+        });
+      }
+    },
+  });
+
+  const handleSelectCategory = (category: string) => {
+    setSelectedCategory(category);
+    setSearchText('');
+    setDebouncedQuery('');
+  };
+
+  const handleSurpriseMe = () => {
+    if (isOffline || randomMealMutation.isPending) {
+      return;
+    }
+    void impactAsync(ImpactFeedbackStyle.Light);
+    randomMealMutation.mutate();
+  };
+
+  const handleClearSearch = () => {
+    setSearchText('');
+    setDebouncedQuery('');
+  };
+
+  const meals = mealsQuery.data ?? [];
+
   return (
     <View className="flex-1 bg-background">
       <SafeAreaView edges={['top']} style={{ flex: 1 }}>
-        <View className="flex-1 px-4 pt-4">
-          <Text className="font-display text-2xl text-foreground">Explore</Text>
-          <Text className="mt-1 font-sans text-sm text-muted">
-            Discover online recipes from TheMealDB.
-          </Text>
+        <View className="flex-row items-center justify-between gap-3 px-4 pt-4 pb-4">
+          <View className="flex-1 gap-0.5">
+            <Text className="font-display text-2xl text-foreground">
+              Explore
+            </Text>
+            <Text className="font-sans text-xs text-muted">
+              Discover meals from TheMealDB
+            </Text>
+          </View>
+
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Surprise me with a random meal"
+            disabled={isOffline || randomMealMutation.isPending}
+            onPress={handleSurpriseMe}
+            className={`min-h-11 flex-row items-center gap-1.5 rounded-full px-4 ${
+              isOffline || randomMealMutation.isPending
+                ? 'bg-default opacity-60'
+                : 'bg-accent'
+            }`}
+          >
+            <Shuffle
+              size={16}
+              color={
+                isOffline || randomMealMutation.isPending
+                  ? mutedColor
+                  : accentForegroundColor
+              }
+            />
+            <Text
+              className={`font-sans-bold text-xs ${
+                isOffline || randomMealMutation.isPending
+                  ? 'text-muted'
+                  : 'text-accent-foreground'
+              }`}
+            >
+              {randomMealMutation.isPending ? 'Loading...' : 'Surprise Me'}
+            </Text>
+          </Pressable>
         </View>
+
+        {randomMealMutation.isError && !isOffline && (
+          <View className="mx-4 mb-4 rounded-2xl bg-warning-soft px-4 py-3">
+            <Text className="font-sans-medium text-xs text-warning-soft-foreground">
+              Could not load a random meal. Please try again.
+            </Text>
+          </View>
+        )}
+
+        <View className="px-4 pb-4">
+          <SearchField
+            value={searchText}
+            onChange={setSearchText}
+            isDisabled={isOffline}
+          >
+            <SearchField.Group>
+              <SearchField.SearchIcon />
+              <SearchField.Input placeholder="Search online meals..." />
+              <SearchField.ClearButton />
+            </SearchField.Group>
+          </SearchField>
+        </View>
+
+        {!isOffline && (
+          <View className="pb-4">
+            <CategoryChips
+              categories={categoryNames}
+              selectedCategory={isSearching ? '' : selectedCategory}
+              onSelectCategory={handleSelectCategory}
+            />
+          </View>
+        )}
+
+        {isOffline ? (
+          <View className="flex-1 justify-between px-4 pb-4">
+            <View className="rounded-2xl bg-warning-soft px-4 py-3">
+              <Text className="font-sans-medium text-xs text-warning-soft-foreground">
+                No internet connection detected. Online discovery is paused.
+              </Text>
+            </View>
+
+            <EmptyState
+              icon={<WifiOff size={44} color={warningColor} />}
+              title="You are offline"
+              description="Your saved recipes are still available in My Recipes."
+              primaryAction={{
+                label: 'Go to My Recipes',
+                onPress: () => router.push('/(tabs)'),
+              }}
+              secondaryAction={{
+                label: 'Try Again',
+                onPress: () => {
+                  void categoriesQuery.refetch();
+                  void mealsQuery.refetch();
+                },
+              }}
+            />
+
+            <TheMealDbAttribution />
+          </View>
+        ) : mealsQuery.isLoading ? (
+          <View className="flex-1 gap-4 px-4 pt-1">
+            {SKELETON_PLACEHOLDERS.map((placeholderKey) => (
+              <SkeletonGroup
+                key={placeholderKey}
+                isLoading
+                variant="none"
+                className="overflow-hidden rounded-2xl border border-border bg-surface"
+              >
+                <SkeletonGroup.Item className="h-44 w-full bg-surface-secondary" />
+                <View className="gap-2 p-4">
+                  <SkeletonGroup.Item className="h-5 w-2/3 rounded-lg bg-surface-secondary" />
+                  <SkeletonGroup.Item className="h-4 w-1/3 rounded-full bg-surface-secondary" />
+                </View>
+              </SkeletonGroup>
+            ))}
+          </View>
+        ) : mealsQuery.isError ? (
+          <View className="flex-1 justify-between px-4 pb-4">
+            <EmptyState
+              icon={<CircleAlert size={40} color={dangerColor} />}
+              title="Could not load online recipes"
+              description="Check your internet connection or browse your saved recipes offline."
+              primaryAction={{
+                label: 'Try Again',
+                onPress: () => {
+                  void mealsQuery.refetch();
+                },
+              }}
+              secondaryAction={{
+                label: 'Go to My Recipes',
+                onPress: () => router.push('/(tabs)'),
+              }}
+            />
+            <TheMealDbAttribution />
+          </View>
+        ) : meals.length === 0 ? (
+          <View className="flex-1 justify-between px-4 pb-4">
+            <EmptyState
+              icon={<Search size={40} color={mutedColor} />}
+              title="No meals found"
+              description="Try a different dish name or pick another category."
+              primaryAction={
+                isSearching
+                  ? { label: 'Clear Search', onPress: handleClearSearch }
+                  : undefined
+              }
+            />
+            <TheMealDbAttribution />
+          </View>
+        ) : (
+          <FlatList
+            data={meals}
+            keyExtractor={(meal) => meal.idMeal}
+            contentContainerClassName="gap-4 px-4 pt-1 pb-6"
+            refreshing={mealsQuery.isRefetching}
+            onRefresh={() => {
+              void mealsQuery.refetch();
+            }}
+            renderItem={({ item: meal }) => (
+              <RecipeCard
+                title={meal.title}
+                category={meal.category ?? selectedCategory}
+                imageUri={buildMealThumbUrl(meal.imageUri, 'medium')}
+                area={meal.area}
+                source="themealdb"
+                onPress={() =>
+                  router.push({
+                    pathname: '/recipe/[id]',
+                    params: { id: meal.idMeal, source: 'themealdb' },
+                  })
+                }
+              />
+            )}
+            ListFooterComponent={<TheMealDbAttribution />}
+          />
+        )}
       </SafeAreaView>
     </View>
   );
