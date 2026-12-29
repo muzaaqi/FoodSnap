@@ -52,6 +52,12 @@ Desktop.ini
 # generated Uniwind types
 src/uniwind-types.d.ts
 
+# local tool doc symlinks
+docs/tools/
+
+# local Claude skill links (points to .agents/skills)
+.claude/skills/
+
 # typescript
 *.tsbuildinfo
 
