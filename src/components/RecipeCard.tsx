@@ -4,6 +4,8 @@ import { Pressable, Text, View } from 'react-native';
 import { useCSSVariable } from 'uniwind';
 import recipePlaceholder from '@/assets/images/recipe-placeholder.png';
 
+export type RecipeCardVariant = 'list' | 'grid';
+
 export type RecipeCardProps = {
   title: string;
   category: string;
@@ -12,6 +14,7 @@ export type RecipeCardProps = {
   source?: 'local' | 'themealdb';
   area?: string | null;
   isFavorite?: boolean;
+  variant?: RecipeCardVariant;
   onPress: () => void;
   onToggleFavorite?: () => void;
 };
@@ -24,6 +27,7 @@ export function RecipeCard({
   source,
   area,
   isFavorite = false,
+  variant = 'list',
   onPress,
   onToggleFavorite,
 }: RecipeCardProps) {
@@ -33,6 +37,45 @@ export function RecipeCard({
   ]);
   const dangerColor = typeof dangerValue === 'string' ? dangerValue : undefined;
   const mutedColor = typeof mutedValue === 'string' ? mutedValue : undefined;
+
+  if (variant === 'grid') {
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Open recipe ${title}`}
+        onPress={onPress}
+        className="flex-1 overflow-hidden rounded-2xl border border-border bg-surface"
+      >
+        <View className="aspect-[4/3] w-full bg-surface-secondary">
+          <Image
+            source={imageUri ? { uri: imageUri } : recipePlaceholder}
+            placeholder={recipePlaceholder}
+            contentFit="cover"
+            transition={180}
+            style={{ width: '100%', height: '100%' }}
+          />
+        </View>
+
+        <View className="gap-1.5 p-3">
+          <Text
+            numberOfLines={2}
+            className="font-display-medium text-sm leading-5 text-foreground"
+          >
+            {title}
+          </Text>
+
+          <View className="self-start rounded-full bg-surface-secondary px-2 py-0.5">
+            <Text
+              numberOfLines={1}
+              className="font-sans-semibold text-xs text-foreground"
+            >
+              {category}
+            </Text>
+          </View>
+        </View>
+      </Pressable>
+    );
+  }
 
   const secondaryBadge =
     source === 'themealdb'
