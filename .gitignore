@@ -31,7 +31,26 @@ yarn-error.*
 *.pem
 
 # local env files
+.env
 .env*.local
+!.env.example
+
+# non-bun lockfiles
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+
+# mobile build artifacts
+*.apk
+*.aab
+*.ipa
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# generated Uniwind types
+src/uniwind-types.d.ts
 
 # typescript
 *.tsbuildinfo
@@ -41,3 +60,7 @@ example
 # generated native folders
 /ios
 /android
+# @generated expo skills start
+.agents/skills/expo-sqlite
+.claude/skills/expo-sqlite
+# @generated expo skills end
