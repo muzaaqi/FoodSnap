@@ -1,0 +1,117 @@
+@import "tailwindcss";
+@import "uniwind";
+@import "heroui-native/styles";
+
+@theme {
+  --radius: 0.5rem;
+  --field-radius: 1rem;
+  --field-border-width: 1px;
+
+  --font-display: "Fredoka_600SemiBold";
+  --font-display-regular: "Fredoka_400Regular";
+  --font-display-medium: "Fredoka_500Medium";
+  --font-display-semibold: "Fredoka_600SemiBold";
+  --font-display-bold: "Fredoka_700Bold";
+
+  --font-sans: "Nunito_400Regular";
+  --font-sans-medium: "Nunito_500Medium";
+  --font-sans-semibold: "Nunito_600SemiBold";
+  --font-sans-bold: "Nunito_700Bold";
+  --font-sans-extrabold: "Nunito_800ExtraBold";
+}
+
+@layer theme {
+  :root {
+    @variant light {
+      --background: #faf5ec;
+      --foreground: #4a3b32;
+
+      --surface: #fffdf9;
+      --surface-foreground: #4a3b32;
+      --surface-secondary: #f4ede2;
+      --surface-secondary-foreground: #4a3b32;
+      --surface-tertiary: #ece2d3;
+      --surface-tertiary-foreground: #4a3b32;
+
+      --overlay: #fffdf9;
+      --overlay-foreground: #4a3b32;
+      --backdrop: oklch(25% 0.02 55 / 28%);
+
+      --muted: #857266;
+
+      --default: #f0e7d8;
+      --default-foreground: #4a3b32;
+
+      --accent: #6e8c6f;
+      --accent-foreground: #fffdf9;
+
+      --success: #5e8b62;
+      --success-foreground: #fffdf9;
+
+      --warning: #c88a3b;
+      --warning-foreground: #fffdf9;
+
+      --danger: #c25445;
+      --danger-foreground: #fffdf9;
+
+      --field-background: #fffdf9;
+      --field-foreground: #4a3b32;
+      --field-placeholder: #857266;
+      --field-border: #e6dac7;
+
+      --segment: #fffdf9;
+      --segment-foreground: #4a3b32;
+
+      --border: #e6dac7;
+      --separator: #d9cbb6;
+      --focus: #6e8c6f;
+      --link: #6e8c6f;
+    }
+
+    @variant dark {
+      --background: #1f1916;
+      --foreground: #f4ebe1;
+
+      --surface: #2a221e;
+      --surface-foreground: #f4ebe1;
+      --surface-secondary: #312823;
+      --surface-secondary-foreground: #f4ebe1;
+      --surface-tertiary: #3a302a;
+      --surface-tertiary-foreground: #f4ebe1;
+
+      --overlay: #2a221e;
+      --overlay-foreground: #f4ebe1;
+      --backdrop: oklch(0% 0 0 / 45%);
+
+      --muted: #b3a396;
+
+      --default: #352b26;
+      --default-foreground: #f4ebe1;
+
+      --accent: #86a687;
+      --accent-foreground: #1f1916;
+
+      --success: #7da980;
+      --success-foreground: #1f1916;
+
+      --warning: #dda45a;
+      --warning-foreground: #1f1916;
+
+      --danger: #df7364;
+      --danger-foreground: #1f1916;
+
+      --field-background: #2a221e;
+      --field-foreground: #f4ebe1;
+      --field-placeholder: #b3a396;
+      --field-border: #40352f;
+
+      --segment: #3d322c;
+      --segment-foreground: #f4ebe1;
+
+      --border: #40352f;
+      --separator: #52453e;
+      --focus: #86a687;
+      --link: #86a687;
+    }
+  }
+}
