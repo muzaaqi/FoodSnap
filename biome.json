@@ -29,7 +29,21 @@
       "react": "recommended"
     },
     "rules": {
-      "preset": "recommended"
+      "preset": "recommended",
+      "correctness": {
+        "noReactNativeRawText": {
+          "level": "error",
+          "options": {
+            "skip": [
+              "Button.Label",
+              "Chip.Label",
+              "Description",
+              "FieldError",
+              "Label"
+            ]
+          }
+        }
+      }
     }
   },
   "javascript": {
