@@ -21,7 +21,7 @@ export function TheMealDbAttribution() {
         onPress={() => {
           void openBrowserAsync(THEMEALDB_WEBSITE_URL);
         }}
-        className="min-h-11 flex-row items-center gap-1.5 self-start"
+        className="min-h-11 flex-row items-center gap-1.5 self-start active:opacity-80"
       >
         <Text className="font-sans-semibold text-xs text-link underline">
           {THEMEALDB_WEBSITE_URL}

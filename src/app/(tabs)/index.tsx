@@ -10,7 +10,7 @@ import { useCSSVariable } from 'uniwind';
 import { CategoryChips } from '@/components/CategoryChips';
 import { EmptyState } from '@/components/EmptyState';
 import { RecipeCard } from '@/components/RecipeCard';
-import { filterRecipes } from '@/lib/recipeMappers';
+import { filterRecipes, type Recipe } from '@/lib/recipeMappers';
 import { RECIPE_CATEGORIES } from '@/lib/validation';
 import {
   listRecipes,
@@ -19,7 +19,11 @@ import {
 } from '@/services/recipeService';
 import { useAppStore } from '@/store/useAppStore';
 
-const SKELETON_PLACEHOLDERS = ['first', 'second', 'third'] as const;
+const SKELETON_ROWS = ['row-1', 'row-2', 'row-3'] as const;
+
+type RecipeGridItem =
+  | { kind: 'recipe'; key: string; recipe: Recipe }
+  | { kind: 'spacer'; key: string };
 
 export default function MyRecipesScreen() {
   const queryClient = useQueryClient();
@@ -86,6 +90,18 @@ export default function MyRecipesScreen() {
     [allRecipes, searchQuery, selectedCategory],
   );
 
+  const gridItems = useMemo<RecipeGridItem[]>(() => {
+    const mapped: RecipeGridItem[] = filteredRecipes.map((recipe) => ({
+      kind: 'recipe',
+      key: String(recipe.id),
+      recipe,
+    }));
+    if (mapped.length % 2 === 1) {
+      mapped.push({ kind: 'spacer', key: '__grid-spacer__' });
+    }
+    return mapped;
+  }, [filteredRecipes]);
+
   const handleToggleFavorite = (recipeId: number) => {
     void impactAsync(ImpactFeedbackStyle.Light);
     favoriteMutation.mutate(recipeId);
@@ -101,10 +117,13 @@ export default function MyRecipesScreen() {
       <SafeAreaView edges={['top']} style={{ flex: 1 }}>
         <View className="flex-row items-center justify-between px-4 pt-4 pb-4">
           <View className="gap-0.5">
-            <Text className="font-display text-2xl text-foreground">
+            <Text
+              accessibilityRole="header"
+              className="font-display text-2xl text-foreground"
+            >
               My Recipes
             </Text>
-            <Text className="font-sans text-xs text-muted tabular-nums">
+            <Text className="font-sans text-sm text-muted tabular-nums">
               {allRecipes.length}{' '}
               {allRecipes.length === 1 ? 'recipe' : 'recipes'} saved
             </Text>
@@ -139,20 +158,24 @@ export default function MyRecipesScreen() {
         </View>
 
         {isLoading ? (
-          <View className="flex-1 gap-4 px-4 pt-1">
-            {SKELETON_PLACEHOLDERS.map((placeholderKey) => (
-              <SkeletonGroup
-                key={placeholderKey}
-                isLoading
-                variant="none"
-                className="overflow-hidden rounded-2xl border border-border bg-surface"
-              >
-                <SkeletonGroup.Item className="h-44 w-full bg-surface-secondary" />
-                <View className="gap-2 p-4">
-                  <SkeletonGroup.Item className="h-5 w-2/3 rounded-lg bg-surface-secondary" />
-                  <SkeletonGroup.Item className="h-4 w-1/3 rounded-full bg-surface-secondary" />
-                </View>
-              </SkeletonGroup>
+          <View className="flex-1 gap-3 px-4 pt-1">
+            {SKELETON_ROWS.map((rowKey) => (
+              <View key={rowKey} className="flex-row gap-3">
+                {['left', 'right'].map((slot) => (
+                  <SkeletonGroup
+                    key={`${rowKey}-${slot}`}
+                    isLoading
+                    variant="none"
+                    className="flex-1 overflow-hidden rounded-2xl border border-border bg-surface"
+                  >
+                    <SkeletonGroup.Item className="aspect-square w-full bg-surface-secondary" />
+                    <View className="gap-1.5 p-3">
+                      <SkeletonGroup.Item className="h-4 w-4/5 rounded-lg bg-surface-secondary" />
+                      <SkeletonGroup.Item className="h-4 w-1/2 rounded-full bg-surface-secondary" />
+                    </View>
+                  </SkeletonGroup>
+                ))}
+              </View>
             ))}
           </View>
         ) : isError ? (
@@ -193,30 +216,36 @@ export default function MyRecipesScreen() {
           />
         ) : (
           <FlatList
-            data={filteredRecipes}
-            keyExtractor={(recipe) => String(recipe.id)}
-            contentContainerClassName="gap-4 px-4 pt-1 pb-6"
+            data={gridItems}
+            numColumns={2}
+            keyExtractor={(item) => item.key}
+            columnWrapperClassName="gap-3"
+            contentContainerClassName="gap-3 px-4 pt-1 pb-6"
             refreshing={isRefetching}
             onRefresh={() => {
               void refetch();
             }}
-            renderItem={({ item: recipe }) => (
-              <RecipeCard
-                title={recipe.title}
-                category={recipe.category}
-                imageUri={recipe.imageUri}
-                cookingTime={recipe.cookingTime}
-                source={recipe.source}
-                isFavorite={recipe.isFavorite}
-                onPress={() =>
-                  router.push({
-                    pathname: '/recipe/[id]',
-                    params: { id: String(recipe.id), source: 'local' },
-                  })
-                }
-                onToggleFavorite={() => handleToggleFavorite(recipe.id)}
-              />
-            )}
+            renderItem={({ item }) =>
+              item.kind === 'spacer' ? (
+                <View className="flex-1" />
+              ) : (
+                <RecipeCard
+                  variant="grid"
+                  title={item.recipe.title}
+                  category={item.recipe.category}
+                  imageUri={item.recipe.imageUri}
+                  cookingTime={item.recipe.cookingTime}
+                  isFavorite={item.recipe.isFavorite}
+                  onPress={() =>
+                    router.push({
+                      pathname: '/recipe/[id]',
+                      params: { id: String(item.recipe.id), source: 'local' },
+                    })
+                  }
+                  onToggleFavorite={() => handleToggleFavorite(item.recipe.id)}
+                />
+              )
+            }
           />
         )}
       </SafeAreaView>

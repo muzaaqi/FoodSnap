@@ -154,10 +154,13 @@ export default function ExploreScreen() {
       <SafeAreaView edges={['top']} style={{ flex: 1 }}>
         <View className="flex-row items-center justify-between gap-3 px-4 pt-4 pb-4">
           <View className="flex-1 gap-0.5">
-            <Text className="font-display text-2xl text-foreground">
+            <Text
+              accessibilityRole="header"
+              className="font-display text-2xl text-foreground"
+            >
               Explore
             </Text>
-            <Text className="font-sans text-xs text-muted">
+            <Text className="font-sans text-sm text-muted">
               Discover meals from TheMealDB
             </Text>
           </View>
@@ -165,6 +168,10 @@ export default function ExploreScreen() {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Surprise me with a random meal"
+            accessibilityState={{
+              disabled: isOffline || randomMealMutation.isPending,
+              busy: randomMealMutation.isPending,
+            }}
             disabled={isOffline || randomMealMutation.isPending}
             onPress={handleSurpriseMe}
             className={`min-h-11 flex-row items-center gap-1.5 rounded-full px-4 active:opacity-80 ${
@@ -194,7 +201,11 @@ export default function ExploreScreen() {
         </View>
 
         {randomMealMutation.isError && !isOffline && (
-          <View className="mx-4 mb-4 rounded-2xl bg-warning-soft px-4 py-3">
+          <View
+            accessibilityRole="alert"
+            accessibilityLiveRegion="polite"
+            className="mx-4 mb-4 rounded-2xl bg-warning-soft px-4 py-3"
+          >
             <Text className="font-sans-medium text-xs text-warning-soft-foreground">
               Could not load a random meal. Please try again.
             </Text>
@@ -242,7 +253,7 @@ export default function ExploreScreen() {
         )}
 
         {isOffline ? (
-          <View className="flex-1 justify-between px-4 pb-4">
+          <View className="flex-1 justify-between pb-4">
             <EmptyState
               icon={<WifiOff size={44} color={warningColor} />}
               title="You are offline"
@@ -260,7 +271,9 @@ export default function ExploreScreen() {
               }}
             />
 
-            <TheMealDbAttribution />
+            <View className="px-4">
+              <TheMealDbAttribution />
+            </View>
           </View>
         ) : mealsQuery.isLoading ? (
           <View className="flex-1 gap-3 px-4 pt-1">
@@ -284,7 +297,7 @@ export default function ExploreScreen() {
             ))}
           </View>
         ) : mealsQuery.isError ? (
-          <View className="flex-1 justify-between px-4 pb-4">
+          <View className="flex-1 justify-between pb-4">
             <EmptyState
               icon={<CircleAlert size={40} color={dangerColor} />}
               title="Could not load online recipes"
@@ -300,10 +313,12 @@ export default function ExploreScreen() {
                 onPress: () => router.push('/(tabs)'),
               }}
             />
-            <TheMealDbAttribution />
+            <View className="px-4">
+              <TheMealDbAttribution />
+            </View>
           </View>
         ) : meals.length === 0 ? (
-          <View className="flex-1 justify-between px-4 pb-4">
+          <View className="flex-1 justify-between pb-4">
             <EmptyState
               icon={<Search size={40} color={mutedColor} />}
               title="No meals found"
@@ -314,7 +329,9 @@ export default function ExploreScreen() {
                   : undefined
               }
             />
-            <TheMealDbAttribution />
+            <View className="px-4">
+              <TheMealDbAttribution />
+            </View>
           </View>
         ) : (
           <FlatList
