@@ -18,7 +18,7 @@ Complete **Phase 0 (Foundation)** first so all teammates branch from a working n
 | Slice | Scope | Primary Files | Suggested Branch | Owner | Status |
 | --- | --- | --- | --- | --- | --- |
 | **Foundation** | Setup, tokens, DB migration wiring, theme persistence, tab/stack shell, shared UI primitives | `global.css`, `src/db/`, `src/store/`, `src/app/_layout.tsx`, `src/app/(tabs)/_layout.tsx`, `src/components/` | `feat/foundation-shell` | Pilot | Done |
-| **Slice 1: My Recipes** | Local SQLite CRUD service, sample seed data, Home screen (`My Recipes`) | `src/services/recipeService.ts`, `src/app/(tabs)/index.tsx` | `feat/my-recipes` | Member 1 | Todo |
+| **Slice 1: My Recipes** | Local SQLite CRUD service, sample seed data, Home screen (`My Recipes`) | `src/services/recipeService.ts`, `src/app/(tabs)/index.tsx` | `feat/my-recipes` | Member 1 | Done |
 | **Slice 2: Explore** | TheMealDB V1 API client, ingredient mapper, Explore screen (`Explore`) with offline handling | `src/services/mealDbService.ts`, `src/app/(tabs)/explore.tsx` | `feat/explore-themealdb` | Member 2 | Todo |
 | **Slice 3: Add / Edit Recipe** | Camera/gallery picker, image compression & permanent storage, TanStack Form + Zod recipe editor | `src/services/imageStorage.ts`, `src/lib/validation.ts`, `src/app/recipe/form.tsx` | `feat/recipe-form-camera` | Member 3 | Todo |
 | **Slice 4: Detail + Settings** | Unified Recipe Detail screen (local + online `lookup.php` preview + Save to My Recipes), Settings / About screen | `src/app/recipe/[id].tsx`, `src/app/(tabs)/settings.tsx` | `feat/detail-and-settings` | Member 4 / Pilot | Todo |
@@ -54,14 +54,14 @@ Create only shared components needed by two or more screens, following `DESIGN.m
 ## Phase 1: Data and Service Layer
 
 ### Slice 1 — Local SQLite CRUD (`src/services/recipeService.ts`)
-- [ ] Define domain `Recipe` TypeScript type (parsed `ingredients: IngredientItem[]` and `steps: string[]`) and row mapper (`toRecipe`)
-- [ ] Implement `listRecipes(filters?: { query?: string; category?: string; favoritesOnly?: boolean })` querying Drizzle/SQLite ordered by `updatedAt DESC`
-- [ ] Implement `getRecipe(recipeId: number)` returning `Recipe | null`
-- [ ] Implement `createRecipe(input: RecipeFormValues & { source?; externalId?; area?; sourceUrl?; youtubeUrl? })` validating with `recipeFormSchema` before inserting
-- [ ] Implement `updateRecipe(recipeId: number, input: RecipeFormValues)` validating with `recipeFormSchema`, updating `updatedAt`, and cleaning up replaced permanent image files
-- [ ] Implement `deleteRecipe(recipeId: number)` removing the SQLite row and deleting its local stored image via `deleteStoredImage`
-- [ ] Implement `toggleFavorite(recipeId: number)` returning the updated favorite state
-- [ ] Implement `getRecipeCount()`, `seedSampleRecipes()`, and `clearAllRecipes()` (for Settings storage summary and demo reset utility)
+- [x] Define domain `Recipe` TypeScript type (parsed `ingredients: IngredientItem[]` and `steps: string[]`) and row mapper (`toRecipe`)
+- [x] Implement `listRecipes(filters?: { query?: string; category?: string; favoritesOnly?: boolean })` querying Drizzle/SQLite ordered by `updatedAt DESC`
+- [x] Implement `getRecipe(recipeId: number)` returning `Recipe | null`
+- [x] Implement `createRecipe(input: RecipeFormValues & { source?; externalId?; area?; sourceUrl?; youtubeUrl? })` validating with `recipeFormSchema` before inserting
+- [x] Implement `updateRecipe(recipeId: number, input: RecipeFormValues)` validating with `recipeFormSchema`, updating `updatedAt`, and cleaning up replaced permanent image files
+- [x] Implement `deleteRecipe(recipeId: number)` removing the SQLite row and deleting its local stored image via `deleteStoredImage`
+- [x] Implement `toggleFavorite(recipeId: number)` returning the updated favorite state
+- [x] Implement `getRecipeCount()`, `seedSampleRecipes()`, and `clearAllRecipes()` (for Settings storage summary and demo reset utility)
 
 ### Slice 2 — TheMealDB V1 Client (`src/services/mealDbService.ts`)
 - [ ] Implement safe fetch helper against `https://www.themealdb.com/api/json/v1/1/` with timeout, `encodeURIComponent`, and `Array.isArray(data.meals)` guard (never using paid V2 endpoints)
@@ -85,12 +85,12 @@ Create only shared components needed by two or more screens, following `DESIGN.m
 ## Phase 2: 5 Primary Screens (Parallel Vertical Slices)
 
 ### Slice 1 — Screen 1: Home / My Recipes (`src/app/(tabs)/index.tsx`)
-- [ ] Header with `My Recipes` (`font-display text-2xl`) and `+` Add Recipe button (`accessibilityLabel="Add recipe"`)
-- [ ] Real-time search input filtering local recipes by title or ingredient
-- [ ] Horizontal quick filter chips (`All`, `Favorites`, `Main Course`, `Snack`, `Dessert`, `Drink`, `Breakfast`, `Other`)
-- [ ] FlatList of `RecipeCard` items with pull-to-refresh, favorite toggle (with subtle `expo-haptics` feedback), and tap-to-open `Recipe Detail`
-- [ ] `EmptyState` (direct on `bg-background`) with two CTAs: `Add Recipe` (primary `bg-accent`) and `Explore Online` (secondary `bg-default`), plus a distinct filtered-empty state (`Clear Filters`)
-- [ ] Loading skeleton / state and error state with retry
+- [x] Header with `My Recipes` (`font-display text-2xl`) and `+` Add Recipe button (`accessibilityLabel="Add recipe"`)
+- [x] Real-time search input filtering local recipes by title or ingredient
+- [x] Horizontal quick filter chips (`All`, `Favorites`, `Main Course`, `Snack`, `Dessert`, `Drink`, `Breakfast`, `Other`)
+- [x] FlatList of `RecipeCard` items with pull-to-refresh, favorite toggle (with subtle `expo-haptics` feedback), and tap-to-open `Recipe Detail`
+- [x] `EmptyState` (direct on `bg-background`) with two CTAs: `Add Recipe` (primary `bg-accent`) and `Explore Online` (secondary `bg-default`), plus a distinct filtered-empty state (`Clear Filters`)
+- [x] Loading skeleton / state and error state with retry
 
 ### Slice 2 — Screen 2: Explore Online Recipes (`src/app/(tabs)/explore.tsx`)
 - [ ] Header with `Explore` title and `Surprise Me` (`random.php`) button
