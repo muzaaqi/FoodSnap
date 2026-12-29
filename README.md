@@ -57,13 +57,14 @@
 
 ## Installation
 
-1. Enter the cloned `FoodSnap` directory:
+1. Clone the repository and enter the directory:
 
    ```bash
+   git clone https://github.com/muzaaqi/FoodSnap.git
    cd FoodSnap
    ```
 
-2. Install dependencies with Bun (automatically runs `postinstall` to generate `src/uniwind-types.d.ts`):
+2. Install dependencies with Bun (automatically runs `postinstall` to execute `bun run typegen` and `bun run sync:skills`):
 
    ```bash
    bun install
@@ -87,6 +88,9 @@ bun run android
 # Regenerate Uniwind CSS TypeScript definitions after editing global.css
 bun run typegen
 
+# Sync shared skills from .agents/skills/ to .claude/skills/
+bun run sync:skills
+
 # Generate Drizzle SQL migrations (Pilot/Lead only)
 bun run db:generate
 
@@ -106,27 +110,86 @@ bun run build:android
 
 ```text
 FoodSnap/
-├── assets/                 App icons, splash image, and static assets
-├── docs/themealdb/         TheMealDB V1 API reference notes
+├── .agents/
+│   └── skills/                           Shared agent skills (expo-*, heroui-native, themealdb)
+├── .claude/
+│   └── settings.json                     Claude Code plugin settings (skills/ synced via postinstall)
+├── .vscode/
+│   ├── extensions.json                   Recommended editor extensions
+│   └── settings.json                     Workspace editor settings
+├── assets/
+│   ├── expo.icon/                        iOS icon configuration
+│   └── images/
+│       ├── android-icon-background.png   Android adaptive icon background (#FAF5EC)
+│       ├── android-icon-foreground.png   Android adaptive icon foreground (Sketchy Soup)
+│       ├── android-icon-monochrome.png   Android 13+ themed icon monochrome mark
+│       ├── favicon.png                   Web preview favicon
+│       ├── icon.png                      Main app icon (1024x1024)
+│       ├── recipe-placeholder.png        Warm placeholder for recipes without photos
+│       └── splash-icon.png               Splash screen mark
+├── docs/
+│   ├── superpowers/
+│   │   └── plans/
+│   │       └── 2026-12-29-foundation-shell-and-shared-ui.md
+│   └── themealdb/
+│       ├── AGENTS.md                     TheMealDB V1 agent integration guide
+│       └── TheMealDB API Guide - themealdb.com.md
+├── scripts/
+│   └── sync-skills.mjs                   Cross-platform skill sync (.agents/skills to .claude/skills)
 ├── src/
-│   ├── app/                Expo Router screens and layouts (_layout.tsx, index.tsx)
-│   ├── components/         Shared reusable UI components
-│   ├── db/                 Drizzle schema (schema.ts), SQLite client (client.ts), migrations (drizzle/)
-│   ├── lib/                Zod validation schemas (validation.ts) and pure utilities
-│   ├── services/           Data access layer (recipeService.ts, mealDbService.ts, imageStorage.ts)
-│   └── store/              Zustand state store (useAppStore.ts)
-├── AGENTS.md               Engineering rules, Quality Gates, and Standard Agent Execution Loop
-├── CLAUDE.md               Agent entry pointer to AGENTS.md
-├── DESIGN.md               Design system, color tokens, WCAG contrast report, and UI patterns
-├── PRODUCT.md              Product scope, 5 primary screens, and acceptance criteria
-├── TASK.md                 Shared team task board and vertical feature slice ownership
-├── app.json                Expo configuration and config plugins
-├── babel.config.js         Babel config (expo preset + .sql inline import)
-├── biome.json              Biome linter and formatter rules
-├── drizzle.config.ts       Drizzle Kit SQLite/Expo configuration
-├── eas.json                EAS Build profiles (development, preview APK, production)
-├── global.css              Tailwind v4, Uniwind, and HeroUI Native theme tokens
-└── metro.config.js         Metro config (withUniwindConfig + .sql source extension)
+│   ├── app/
+│   │   ├── (tabs)/
+│   │   │   ├── _layout.tsx               3-tab bottom navigation (My Recipes, Explore, Settings)
+│   │   │   ├── index.tsx                 Screen 1: Home / My Recipes
+│   │   │   ├── explore.tsx               Screen 2: Explore Online Recipes (TheMealDB V1)
+│   │   │   └── settings.tsx              Screen 5: Settings / About
+│   │   ├── recipe/
+│   │   │   ├── [id].tsx                  Screen 3: Recipe Detail (local and online preview)
+│   │   │   └── form.tsx                  Screen 4: Add / Edit Recipe (form and camera)
+│   │   └── _layout.tsx                   Root layout (fonts, migrations, QueryClient, HeroUI provider)
+│   ├── components/
+│   │   ├── CategoryChips.tsx             Horizontal filter chip bar
+│   │   ├── ConfirmDialog.tsx             HeroUI Native confirmation modal
+│   │   ├── EmptyState.tsx                Centered empty state with actions
+│   │   ├── RecipeCard.tsx                Recipe card with expo-image and favorite toggle
+│   │   └── TheMealDbAttribution.tsx      Clickable TheMealDB attribution banner
+│   ├── db/
+│   │   ├── drizzle/
+│   │   │   ├── 0000_soft_gorgon.sql      Initial SQLite migration
+│   │   │   ├── meta/                     Drizzle journal and snapshot metadata
+│   │   │   └── migrations.js             Bundled migration registry
+│   │   ├── client.ts                     expo-sqlite and Drizzle client
+│   │   └── schema.ts                     SQLite recipes table schema
+│   ├── lib/
+│   │   ├── queryClient.ts                TanStack Query client configuration
+│   │   └── validation.ts                 Zod validation schemas and category constants
+│   ├── services/
+│   │   ├── imageStorage.ts               Permanent local photo storage (expo-file-system SDK 58)
+│   │   ├── mealDbService.ts              TheMealDB V1 API client and constants
+│   │   └── recipeService.ts              Local SQLite recipe CRUD service
+│   ├── store/
+│   │   └── useAppStore.ts                Zustand store with kv-store theme persistence
+│   └── css.d.ts                          Type declarations for .css, .sql, and .png imports
+├── .gitignore                            Git ignore rules (including generated and local files)
+├── .mcp.json                             HeroUI Native MCP server configuration
+├── AGENTS.md                             Engineering rules, Quality Gates, and execution loop
+├── CLAUDE.md                             Agent entry pointer to AGENTS.md
+├── DESIGN.md                             Design system, tokens, WCAG contrast report, and UI rules
+├── LICENSE                               MIT License
+├── PRODUCT.md                            Product scope, 5 primary screens, and acceptance criteria
+├── README.md                             Project documentation
+├── TASK.md                               Team task board and vertical feature slice ownership
+├── app.json                              Expo app configuration and config plugins
+├── babel.config.js                       Babel config (expo preset and .sql inline import)
+├── biome.json                            Biome linter and formatter rules
+├── bun.lock                              Single lockfile for Bun
+├── drizzle.config.ts                     Drizzle Kit SQLite/Expo configuration
+├── eas.json                              EAS Build profiles (development, preview APK, production)
+├── global.css                            Tailwind v4, Uniwind, and HeroUI Native theme tokens
+├── metro.config.js                       Metro config (withUniwindConfig and .sql support)
+├── package.json                          Dependencies and project scripts
+├── skills-lock.json                      Installed agent skills lockfile
+└── tsconfig.json                         TypeScript strict configuration
 ```
 
 ## Attribution
@@ -139,8 +202,8 @@ This repository is developed by Group 8 (3–4 developers) using vertical featur
 
 1. Read [AGENTS.md](AGENTS.md), [PRODUCT.md](PRODUCT.md), [DESIGN.md](DESIGN.md), and claim a slice in [TASK.md](TASK.md).
 2. Create a short-lived branch from `main` (`feat/<name>`, `fix/<name>`, `refactor/<name>`, `docs/<name>`, `chore/<name>`). Never commit directly to `main`.
-3. Only the Pilot/Lead runs `bunx drizzle-kit generate` to prevent migration collisions.
-4. Run `bunx tsc --noEmit` and `bunx biome check .`, rebase onto `origin/main`, and open a Pull Request.
+3. Only the Pilot/Lead runs `bun run db:generate` to prevent migration collisions.
+4. Run `bun run check`, rebase onto `origin/main`, and open a Pull Request.
 
 ## License
 
