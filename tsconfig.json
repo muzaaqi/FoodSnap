@@ -8,5 +8,5 @@
     }
   },
   "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts"],
-  "exclude": ["docs/tools"]
+  "exclude": ["docs/tools", "**/*.test.ts"]
 }
