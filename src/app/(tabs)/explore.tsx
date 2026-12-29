@@ -23,12 +23,17 @@ import {
   getRandomMeal,
   listMealCategories,
   MEALDB_QUERY_KEYS,
+  type MealSummary,
   searchMealsByName,
 } from '@/services/mealDbService';
 
 const DEFAULT_CATEGORY = 'Chicken';
 const SEARCH_DEBOUNCE_MS = 350;
-const SKELETON_PLACEHOLDERS = ['first', 'second', 'third'] as const;
+const SKELETON_ROWS = ['row-1', 'row-2', 'row-3'] as const;
+
+type ExploreGridItem =
+  | { kind: 'meal'; key: string; meal: MealSummary }
+  | { kind: 'spacer'; key: string };
 
 export default function ExploreScreen() {
   const networkState = useNetworkState();
@@ -128,6 +133,18 @@ export default function ExploreScreen() {
   };
 
   const meals = mealsQuery.data ?? [];
+
+  const gridItems = useMemo<ExploreGridItem[]>(() => {
+    const mapped: ExploreGridItem[] = meals.map((meal) => ({
+      kind: 'meal',
+      key: meal.idMeal,
+      meal,
+    }));
+    if (mapped.length % 2 === 1) {
+      mapped.push({ kind: 'spacer', key: '__grid-spacer__' });
+    }
+    return mapped;
+  }, [meals]);
 
   return (
     <View className="flex-1 bg-background">
@@ -233,20 +250,24 @@ export default function ExploreScreen() {
             <TheMealDbAttribution />
           </View>
         ) : mealsQuery.isLoading ? (
-          <View className="flex-1 gap-4 px-4 pt-1">
-            {SKELETON_PLACEHOLDERS.map((placeholderKey) => (
-              <SkeletonGroup
-                key={placeholderKey}
-                isLoading
-                variant="none"
-                className="overflow-hidden rounded-2xl border border-border bg-surface"
-              >
-                <SkeletonGroup.Item className="h-44 w-full bg-surface-secondary" />
-                <View className="gap-2 p-4">
-                  <SkeletonGroup.Item className="h-5 w-2/3 rounded-lg bg-surface-secondary" />
-                  <SkeletonGroup.Item className="h-4 w-1/3 rounded-full bg-surface-secondary" />
-                </View>
-              </SkeletonGroup>
+          <View className="flex-1 gap-3 px-4 pt-1">
+            {SKELETON_ROWS.map((rowKey) => (
+              <View key={rowKey} className="flex-row gap-3">
+                {['left', 'right'].map((slot) => (
+                  <SkeletonGroup
+                    key={`${rowKey}-${slot}`}
+                    isLoading
+                    variant="none"
+                    className="flex-1 overflow-hidden rounded-2xl border border-border bg-surface"
+                  >
+                    <SkeletonGroup.Item className="aspect-[4/3] w-full bg-surface-secondary" />
+                    <View className="gap-1.5 p-3">
+                      <SkeletonGroup.Item className="h-4 w-4/5 rounded-lg bg-surface-secondary" />
+                      <SkeletonGroup.Item className="h-4 w-1/2 rounded-full bg-surface-secondary" />
+                    </View>
+                  </SkeletonGroup>
+                ))}
+              </View>
             ))}
           </View>
         ) : mealsQuery.isError ? (
@@ -284,29 +305,38 @@ export default function ExploreScreen() {
           </View>
         ) : (
           <FlatList
-            data={meals}
-            keyExtractor={(meal) => meal.idMeal}
-            contentContainerClassName="gap-4 px-4 pt-1 pb-6"
+            data={gridItems}
+            numColumns={2}
+            keyExtractor={(item) => item.key}
+            columnWrapperClassName="gap-3"
+            contentContainerClassName="gap-3 px-4 pt-1 pb-6"
             refreshing={mealsQuery.isRefetching}
             onRefresh={() => {
               void mealsQuery.refetch();
             }}
-            renderItem={({ item: meal }) => (
-              <RecipeCard
-                title={meal.title}
-                category={meal.category ?? selectedCategory}
-                imageUri={buildMealThumbUrl(meal.imageUri, 'medium')}
-                area={meal.area}
-                source="themealdb"
-                onPress={() =>
-                  router.push({
-                    pathname: '/recipe/[id]',
-                    params: { id: meal.idMeal, source: 'themealdb' },
-                  })
-                }
-              />
-            )}
-            ListFooterComponent={<TheMealDbAttribution />}
+            renderItem={({ item }) =>
+              item.kind === 'spacer' ? (
+                <View className="flex-1" />
+              ) : (
+                <RecipeCard
+                  variant="grid"
+                  title={item.meal.title}
+                  category={item.meal.category ?? selectedCategory}
+                  imageUri={buildMealThumbUrl(item.meal.imageUri, 'medium')}
+                  onPress={() =>
+                    router.push({
+                      pathname: '/recipe/[id]',
+                      params: { id: item.meal.idMeal, source: 'themealdb' },
+                    })
+                  }
+                />
+              )
+            }
+            ListFooterComponent={
+              <View className="pt-2">
+                <TheMealDbAttribution />
+              </View>
+            }
           />
         )}
       </SafeAreaView>
