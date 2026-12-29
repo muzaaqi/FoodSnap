@@ -87,8 +87,8 @@ export default function MyRecipesScreen() {
   return (
     <View className="flex-1 bg-background">
       <SafeAreaView edges={['top']} style={{ flex: 1 }}>
-        <View className="flex-row items-center justify-between px-4 pt-4 pb-3">
-          <View>
+        <View className="flex-row items-center justify-between px-4 pt-4 pb-4">
+          <View className="gap-0.5">
             <Text className="font-display text-2xl text-foreground">
               My Recipes
             </Text>
@@ -108,7 +108,7 @@ export default function MyRecipesScreen() {
           </Pressable>
         </View>
 
-        <View className="px-4 pb-3">
+        <View className="px-4 pb-4">
           <SearchField value={searchQuery} onChange={setSearchQuery}>
             <SearchField.Group>
               <SearchField.SearchIcon />
@@ -118,7 +118,7 @@ export default function MyRecipesScreen() {
           </SearchField>
         </View>
 
-        <View className="pb-3">
+        <View className="pb-4">
           <CategoryChips
             categories={FILTER_CATEGORIES}
             selectedCategory={selectedCategory}
