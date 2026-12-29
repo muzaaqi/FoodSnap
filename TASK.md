@@ -19,7 +19,7 @@ Complete **Phase 0 (Foundation)** first so all teammates branch from a working n
 | --- | --- | --- | --- | --- | --- |
 | **Foundation** | Setup, tokens, DB migration wiring, theme persistence, tab/stack shell, shared UI primitives | `global.css`, `src/db/`, `src/store/`, `src/app/_layout.tsx`, `src/app/(tabs)/_layout.tsx`, `src/components/` | `feat/foundation-shell` | Pilot | Done |
 | **Slice 1: My Recipes** | Local SQLite CRUD service, sample seed data, Home screen (`My Recipes`) | `src/services/recipeService.ts`, `src/app/(tabs)/index.tsx` | `feat/my-recipes` | Member 1 | Done |
-| **Slice 2: Explore** | TheMealDB V1 API client, ingredient mapper, Explore screen (`Explore`) with offline handling | `src/services/mealDbService.ts`, `src/app/(tabs)/explore.tsx` | `feat/explore-themealdb` | Member 2 | Todo |
+| **Slice 2: Explore** | TheMealDB V1 API client, ingredient mapper, Explore screen (`Explore`) with offline handling | `src/services/mealDbService.ts`, `src/app/(tabs)/explore.tsx` | `feat/explore-themealdb` | Member 2 | In Progress |
 | **Slice 3: Add / Edit Recipe** | Camera/gallery picker, image compression & permanent storage, TanStack Form + Zod recipe editor | `src/services/imageStorage.ts`, `src/lib/validation.ts`, `src/app/recipe/form.tsx` | `feat/recipe-form-camera` | Member 3 | Todo |
 | **Slice 4: Detail + Settings** | Unified Recipe Detail screen (local + online `lookup.php` preview + Save to My Recipes), Settings / About screen | `src/app/recipe/[id].tsx`, `src/app/(tabs)/settings.tsx` | `feat/detail-and-settings` | Member 4 / Pilot | Todo |
 
@@ -64,15 +64,15 @@ Create only shared components needed by two or more screens, following `DESIGN.m
 - [x] Implement `getRecipeCount()`, `seedSampleRecipes()`, and `clearAllRecipes()` (for Settings storage summary and demo reset utility)
 
 ### Slice 2 — TheMealDB V1 Client (`src/services/mealDbService.ts`)
-- [ ] Implement safe fetch helper against `https://www.themealdb.com/api/json/v1/1/` with timeout, `encodeURIComponent`, and `Array.isArray(data.meals)` guard (never using paid V2 endpoints)
-- [ ] Implement `searchMealsByName(query: string)` (`search.php?s=`)
-- [ ] Implement `filterMealsByCategory(category: string)` (`filter.php?c=`)
-- [ ] Implement `lookupMealById(idMeal: string)` (`lookup.php?i=`)
-- [ ] Implement `getRandomMeal()` (`random.php`)
-- [ ] Implement `listMealCategories()` (`categories.php` or `list.php?c=list`)
-- [ ] Implement `extractIngredients(meal)` pairing `strIngredient1..20` with `strMeasure1..20` in order, trimming whitespace, dropping empty ingredients, keeping ingredients with blank measures
-- [ ] Implement `parseInstructions(rawInstructions)` splitting raw text into clean non-empty cooking steps
-- [ ] Implement `mapMealToRecipeInput(meal)` converting a full `lookup.php` response into a valid `createRecipe` payload preserving `idMeal`, `strMealThumb`, `strArea`, `strSource`, and `strYoutube`
+- [x] Implement safe fetch helper against `https://www.themealdb.com/api/json/v1/1/` with timeout, `encodeURIComponent`, and `Array.isArray(data.meals)` guard (never using paid V2 endpoints)
+- [x] Implement `searchMealsByName(query: string)` (`search.php?s=`)
+- [x] Implement `filterMealsByCategory(category: string)` (`filter.php?c=`)
+- [x] Implement `lookupMealById(idMeal: string)` (`lookup.php?i=`)
+- [x] Implement `getRandomMeal()` (`random.php`)
+- [x] Implement `listMealCategories()` (`categories.php` or `list.php?c=list`)
+- [x] Implement `extractIngredients(meal)` pairing `strIngredient1..20` with `strMeasure1..20` in order, trimming whitespace, dropping empty ingredients, keeping ingredients with blank measures
+- [x] Implement `parseInstructions(rawInstructions)` splitting raw text into clean non-empty cooking steps
+- [x] Implement `mapMealToRecipeInput(meal)` converting a full `lookup.php` response into a valid `createRecipe` payload preserving `idMeal`, `strMealThumb`, `strArea`, `strSource`, and `strYoutube`
 
 ### Slice 3 — Camera, Gallery and Permanent Image Storage (`src/services/imageStorage.ts`)
 - [ ] Implement `captureRecipePhoto()` requesting camera permission via `expo-image-picker`, returning structured status (`granted` | `denied` | `cancelled`) so the UI shows a calm fallback when denied
