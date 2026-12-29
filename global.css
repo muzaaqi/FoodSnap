@@ -42,7 +42,7 @@
       --default: #f0e7d8;
       --default-foreground: #4a3b32;
 
-      --accent: #6e8c6f;
+      --accent: #537254;
       --accent-foreground: #fffdf9;
 
       --success: #5e8b62;
@@ -51,7 +51,7 @@
       --warning: #c88a3b;
       --warning-foreground: #fffdf9;
 
-      --danger: #c25445;
+      --danger: #b44436;
       --danger-foreground: #fffdf9;
 
       --field-background: #fffdf9;
@@ -64,8 +64,8 @@
 
       --border: #e6dac7;
       --separator: #d9cbb6;
-      --focus: #6e8c6f;
-      --link: #6e8c6f;
+      --focus: #537254;
+      --link: #537254;
     }
 
     @variant dark {

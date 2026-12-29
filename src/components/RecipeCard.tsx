@@ -39,7 +39,8 @@ export function RecipeCard({
   const mutedColor = typeof mutedValue === 'string' ? mutedValue : undefined;
 
   if (variant === 'grid') {
-    const hasMetadata = Boolean(category) || Boolean(area);
+    const hasMetadata =
+      Boolean(category) || Boolean(area) || typeof cookingTime === 'number';
     return (
       <Pressable
         accessibilityRole="button"
@@ -47,7 +48,7 @@ export function RecipeCard({
         onPress={onPress}
         className="min-w-0 flex-1 overflow-hidden rounded-2xl border border-border bg-surface active:opacity-80"
       >
-        <View className="aspect-square w-full bg-surface-secondary">
+        <View className="relative aspect-square w-full bg-surface-secondary">
           <Image
             source={imageUri ? { uri: imageUri } : recipePlaceholder}
             placeholder={recipePlaceholder}
@@ -55,6 +56,26 @@ export function RecipeCard({
             transition={180}
             style={{ width: '100%', height: '100%' }}
           />
+          {onToggleFavorite && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={
+                isFavorite ? 'Remove from favorites' : 'Add to favorites'
+              }
+              accessibilityState={{ selected: isFavorite }}
+              onPress={(event) => {
+                event.stopPropagation();
+                onToggleFavorite();
+              }}
+              className="absolute top-2 right-2 min-h-11 min-w-11 items-center justify-center rounded-full border border-border bg-surface active:opacity-80"
+            >
+              <Heart
+                size={18}
+                color={isFavorite ? dangerColor : mutedColor}
+                fill={isFavorite ? dangerColor : 'none'}
+              />
+            </Pressable>
+          )}
         </View>
 
         <View className="min-w-0 flex-1 justify-between gap-1.5 p-3">
@@ -77,6 +98,14 @@ export function RecipeCard({
                   </Text>
                 </View>
               )}
+              {typeof cookingTime === 'number' && (
+                <View className="flex-row items-center gap-1">
+                  <Clock size={12} color={mutedColor} />
+                  <Text className="font-sans-medium text-xs text-muted tabular-nums">
+                    {cookingTime} min
+                  </Text>
+                </View>
+              )}
               {Boolean(area) && (
                 <Text
                   numberOfLines={1}
@@ -92,12 +121,7 @@ export function RecipeCard({
     );
   }
 
-  const secondaryBadge =
-    source === 'themealdb'
-      ? 'TheMealDB'
-      : source === 'local'
-        ? 'Local'
-        : area || null;
+  const secondaryBadge = source === 'themealdb' ? 'TheMealDB' : area || null;
 
   return (
     <Pressable
@@ -120,6 +144,7 @@ export function RecipeCard({
             accessibilityLabel={
               isFavorite ? 'Remove from favorites' : 'Add to favorites'
             }
+            accessibilityState={{ selected: isFavorite }}
             onPress={(event) => {
               event.stopPropagation();
               onToggleFavorite();

@@ -32,18 +32,18 @@ All color tokens are defined under `@layer theme` in `global.css` and switch aut
 | `--muted` | `#756256` | `#b3a396` | Secondary metadata, subtitles, placeholders, attribution (`text-muted`). |
 | `--default` | `#f0e7d8` | `#352b26` | Neutral secondary buttons and chips (`bg-default`). |
 | `--default-foreground` | `#4a3b32` | `#f4ebe1` | Text and icons on `--default`. |
-| `--accent` | `#6e8c6f` | `#86a687` | Primary CTAs, active filter chips, active tab state, focus rings (`bg-accent`, `text-accent`). |
+| `--accent` | `#537254` | `#86a687` | Primary CTAs, active filter chips, active tab state, focus rings (`bg-accent`, `text-accent`). |
 | `--accent-foreground` | `#fffdf9` | `#1f1916` | Text and icons on `--accent`. |
 | `--success` | `#5e8b62` | `#7da980` | Saved recipe feedback, completed actions (`bg-success`, `text-success`). |
 | `--success-foreground` | `#fffdf9` | `#1f1916` | Text and icons on `--success`. |
 | `--warning` | `#c88a3b` | `#dda45a` | Offline notice banners, camera permission warnings (`bg-warning`, `text-warning`). |
 | `--warning-foreground` | `#fffdf9` | `#1f1916` | Text and icons on `--warning`. |
-| `--danger` | `#c25445` | `#df7364` | Delete recipe actions, inline form validation errors (`bg-danger`, `text-danger`). |
+| `--danger` | `#b44436` | `#df7364` | Delete recipe actions, inline form validation errors (`bg-danger`, `text-danger`). |
 | `--danger-foreground` | `#fffdf9` | `#1f1916` | Text and icons on `--danger`. |
 | `--border` | `#e6dac7` | `#40352f` | Card outlines, input borders (`border-border`). |
 | `--separator` | `#d9cbb6` | `#52453e` | Horizontal dividers between ingredients, steps, or settings rows (`border-separator`). |
-| `--focus` | `#6e8c6f` | `#86a687` | Active input focus rings and accessibility focus. |
-| `--link` | `#6e8c6f` | `#86a687` | Clickable external links (TheMealDB recipe source, YouTube, attribution URL). |
+| `--focus` | `#537254` | `#86a687` | Active input focus rings and accessibility focus. |
+| `--link` | `#537254` | `#86a687` | Clickable external links (TheMealDB recipe source, YouTube, attribution URL). |
 
 ### 2.2 Computed WCAG Contrast Report
 
@@ -54,11 +54,11 @@ All color tokens are defined under `@layer theme` in `global.css` and switch aut
 | `muted` on `surface` | 5.7:1 | 6.4:1 | Passes AA; preferred surface for muted captions. |
 | `muted` on `background` | 5.3:1 | 7.1:1 | Passes AA for small captions and metadata on both modes. |
 | `default-foreground` on `default` | 8.7:1 | 11.7:1 | Passes AAA in both modes. |
-| `accent-foreground` on `accent` | 3.7:1 | 6.5:1 | Always use bold `15px–16px` (`font-sans-bold`) for light-mode primary buttons and chips. |
+| `accent-foreground` on `accent` | 5.3:1 | 6.5:1 | Passes AA in both modes; bold labels (`font-sans-bold`) remain recommended for buttons and active chips. |
 | `success-foreground` on `success` | 3.9:1 | 6.5:1 | Prefer `bg-success-soft text-success-soft-foreground` for small status pills in light mode. |
 | `warning-foreground` on `warning` | 2.9:1 | 7.9:1 | Known light-mode trade-off: use `bg-warning-soft text-warning-soft-foreground` for light banners and chips rather than small white text on solid `--warning`. |
-| `danger-foreground` on `danger` | 4.4:1 | 5.6:1 | Use bold button labels (`font-sans-bold`) on solid `--danger`; use `text-danger` on `--surface` for inline form errors. |
-| `link` on `surface` | 3.7:1 | 5.8:1 | Always pair `text-link` with underline or an external-link icon so links never rely on color alone. |
+| `danger-foreground` on `danger` | 5.4:1 | 5.6:1 | Passes AA in both modes for solid `--danger` buttons and inline `text-danger` form errors (`5.1:1` on `--background`). |
+| `link` on `surface` | 5.3:1 | 5.8:1 | Passes AA in both modes (`4.6:1` on light `--surface-secondary`); still pair with underline or icon. |
 | `border` on `background` | 1.3:1 | 1.5:1 | Intentionally soft notebook outlines; inputs rely on `--surface` fill contrast and `--focus` rings. |
 
 ## 3. Typography Scale
@@ -106,11 +106,11 @@ Fonts are bundled via `@expo-google-fonts/fredoka` and `@expo-google-fonts/nunit
 - **Home / My Recipes (`My Recipes`):**
   - Top header with screen title and quick `+` add action.
   - Real-time search input and horizontal scrollable filter chip row (`All`, `Favorites`, `Main Course`, `Snack`, `Dessert`, `Drink`).
-  - Single-column recipe card list (`bg-surface`, `border border-border`, `rounded-2xl`) for full metadata (`expo-image` thumbnail, title, category pill, cooking time, `Local` / `TheMealDB` badge, and one-handed favorite toggle).
+  - Balanced 2-column recipe grid (`RecipeCard` `variant="grid"`, matching `Explore`) with `aspect-square` (`1:1`) `expo-image` photo, title (`numberOfLines={2}`), category pill, cooking time, and one-handed favorite toggle (no redundant `Local` source badge).
   - Empty state renders directly on `--background` (no card or border container), centered vertically and horizontally, with a sketchy icon above the `font-display` title, one concise helper line, and primary/secondary CTAs (`Add Recipe` and `Explore Online`).
 - **Explore Online Recipes (`Explore`):**
   - Search bar (`search.php?s=`), horizontal category filter chips (`filter.php?c=`), and a `Surprise Me` (`random.php`) action.
-  - Balanced 2-column discovery grid (`RecipeCard` `variant="grid"`) with `aspect-[4/3]` photo on top, title (`numberOfLines={2}`) and single category pill below on `bg-surface` (never overlay text on dish photography, and omit repeated per-card `TheMealDB` badges).
+  - Balanced 2-column discovery grid (`RecipeCard` `variant="grid"`) with `aspect-square` (`1:1`) photo on top, title (`numberOfLines={2}`), category pill, and optional cuisine/area label below on `bg-surface` (never overlay text on dish photography, and omit repeated per-card `TheMealDB` badges).
   - Offline/network error state renders a calm `bg-warning-soft` notice with a retry action and direct shortcut back to `My Recipes`.
   - Subtle `bg-surface-secondary` attribution footer displaying `Recipe data and imagery: TheMealDB (https://www.themealdb.com/)` with clickable `text-link`.
 - **Recipe Detail Screen:**

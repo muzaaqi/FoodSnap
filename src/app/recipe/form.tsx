@@ -82,6 +82,22 @@ export default function RecipeFormScreen() {
     return (
       <View className="flex-1 bg-background">
         <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1 }}>
+          <View className="flex-row items-center gap-3 border-b border-border px-4 py-3">
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Go back"
+              onPress={() => router.back()}
+              className="min-h-11 min-w-11 items-center justify-center rounded-full border border-border bg-surface active:opacity-80"
+            >
+              <ArrowLeft size={20} color={foregroundColor} />
+            </Pressable>
+            <Text
+              accessibilityRole="header"
+              className="flex-1 font-display text-xl text-foreground"
+            >
+              Edit Recipe
+            </Text>
+          </View>
           <View className="flex-1 gap-4 px-4 pt-4">
             <SkeletonGroup isLoading variant="none" className="gap-4">
               <SkeletonGroup.Item className="aspect-[4/3] w-full rounded-2xl bg-surface-secondary" />
@@ -330,7 +346,10 @@ function RecipeFormEditor({
             >
               <ArrowLeft size={20} color={foregroundColor} />
             </Pressable>
-            <Text className="flex-1 font-display text-xl text-foreground">
+            <Text
+              accessibilityRole="header"
+              className="flex-1 font-display text-xl text-foreground"
+            >
               {isEditing ? 'Edit Recipe' : 'Add Recipe'}
             </Text>
           </View>
@@ -427,7 +446,11 @@ function RecipeFormEditor({
                     )}
 
                     {photoNotice && (
-                      <View className="rounded-2xl bg-warning-soft px-4 py-3">
+                      <View
+                        accessibilityRole="alert"
+                        accessibilityLiveRegion="polite"
+                        className="rounded-2xl bg-warning-soft px-4 py-3"
+                      >
                         <Text className="font-sans-medium text-xs text-warning-soft-foreground">
                           {photoNotice}
                         </Text>
@@ -555,6 +578,7 @@ function RecipeFormEditor({
                               return (
                                 <TextField isInvalid={Boolean(errorMessage)}>
                                   <Input
+                                    accessibilityLabel={`Ingredient ${index + 1} name`}
                                     placeholder="Ingredient name"
                                     value={nameField.state.value}
                                     onChangeText={nameField.handleChange}
@@ -574,6 +598,7 @@ function RecipeFormEditor({
                             {(measureField) => (
                               <TextField>
                                 <Input
+                                  accessibilityLabel={`Ingredient ${index + 1} measure`}
                                   placeholder="Measure"
                                   value={measureField.state.value}
                                   onChangeText={measureField.handleChange}
@@ -610,8 +635,8 @@ function RecipeFormEditor({
                       </Text>
                     )}
 
-                    <Pressable
-                      accessibilityRole="button"
+                    <Button
+                      variant="secondary"
                       accessibilityLabel="Add ingredient"
                       onPress={() => {
                         setIngredientKeys((current) => [
@@ -621,13 +646,11 @@ function RecipeFormEditor({
                         setNextKeyId((current) => current + 1);
                         field.pushValue({ name: '', measure: '' });
                       }}
-                      className="min-h-11 flex-row items-center justify-center gap-1.5 rounded-2xl border border-border bg-surface-secondary px-4 active:opacity-80"
+                      className="min-h-11 rounded-2xl"
                     >
                       <Plus size={16} color={foregroundColor} />
-                      <Text className="font-sans-semibold text-sm text-foreground">
-                        Add Ingredient
-                      </Text>
-                    </Pressable>
+                      <Button.Label>Add Ingredient</Button.Label>
+                    </Button>
                   </View>
                 );
               }}
@@ -660,6 +683,7 @@ function RecipeFormEditor({
                               return (
                                 <TextField isInvalid={Boolean(errorMessage)}>
                                   <TextArea
+                                    accessibilityLabel={`Cooking step ${index + 1}`}
                                     placeholder={`Describe step ${index + 1}...`}
                                     value={stepField.state.value}
                                     onChangeText={stepField.handleChange}
@@ -686,7 +710,7 @@ function RecipeFormEditor({
                               );
                               field.removeValue(index);
                             }}
-                            className="mt-1 min-h-11 min-w-11 items-center justify-center rounded-2xl bg-danger-soft active:opacity-80"
+                            className="min-h-11 min-w-11 items-center justify-center rounded-2xl bg-danger-soft active:opacity-80"
                           >
                             <Trash2 size={16} color={dangerColor} />
                           </Pressable>
@@ -700,8 +724,8 @@ function RecipeFormEditor({
                       </Text>
                     )}
 
-                    <Pressable
-                      accessibilityRole="button"
+                    <Button
+                      variant="secondary"
                       accessibilityLabel="Add cooking step"
                       onPress={() => {
                         setStepKeys((current) => [
@@ -711,20 +735,22 @@ function RecipeFormEditor({
                         setNextKeyId((current) => current + 1);
                         field.pushValue('');
                       }}
-                      className="min-h-11 flex-row items-center justify-center gap-1.5 rounded-2xl border border-border bg-surface-secondary px-4 active:opacity-80"
+                      className="min-h-11 rounded-2xl"
                     >
                       <Plus size={16} color={foregroundColor} />
-                      <Text className="font-sans-semibold text-sm text-foreground">
-                        Add Step
-                      </Text>
-                    </Pressable>
+                      <Button.Label>Add Step</Button.Label>
+                    </Button>
                   </View>
                 );
               }}
             </form.Field>
 
             {saveError && (
-              <View className="rounded-2xl bg-danger-soft px-4 py-3">
+              <View
+                accessibilityRole="alert"
+                accessibilityLiveRegion="polite"
+                className="rounded-2xl bg-danger-soft px-4 py-3"
+              >
                 <Text className="font-sans-medium text-xs text-danger-soft-foreground">
                   {saveError}
                 </Text>

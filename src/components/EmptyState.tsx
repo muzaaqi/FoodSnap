@@ -25,7 +25,10 @@ export function EmptyState({
   return (
     <View className="flex-1 items-center justify-center bg-background px-6 py-10">
       <View className="mb-4">{icon}</View>
-      <Text className="text-center font-display text-xl text-foreground">
+      <Text
+        accessibilityRole="header"
+        className="text-center font-display text-xl text-foreground"
+      >
         {title}
       </Text>
       <Text className="mt-2 max-w-xs text-center font-sans text-sm text-muted">
