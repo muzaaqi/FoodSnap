@@ -45,7 +45,7 @@ export function RecipeCard({
         accessibilityRole="button"
         accessibilityLabel={`Open recipe ${title}`}
         onPress={onPress}
-        className="flex-1 overflow-hidden rounded-2xl border border-border bg-surface"
+        className="min-w-0 flex-1 overflow-hidden rounded-2xl border border-border bg-surface active:opacity-80"
       >
         <View className="aspect-square w-full bg-surface-secondary">
           <Image
@@ -57,7 +57,7 @@ export function RecipeCard({
           />
         </View>
 
-        <View className="gap-1.5 p-3">
+        <View className="min-w-0 flex-1 justify-between gap-1.5 p-3">
           <Text
             numberOfLines={2}
             className="font-display-medium text-sm leading-5 text-foreground"
@@ -66,9 +66,9 @@ export function RecipeCard({
           </Text>
 
           {hasMetadata && (
-            <View className="flex-row flex-wrap items-center gap-1.5">
+            <View className="min-w-0 flex-row flex-wrap items-center gap-1.5">
               {Boolean(category) && (
-                <View className="self-start rounded-full bg-surface-secondary px-2 py-0.5">
+                <View className="max-w-full self-start rounded-full bg-surface-secondary px-2 py-0.5">
                   <Text
                     numberOfLines={1}
                     className="font-sans-semibold text-xs text-foreground"
@@ -80,7 +80,7 @@ export function RecipeCard({
               {Boolean(area) && (
                 <Text
                   numberOfLines={1}
-                  className="font-sans-medium text-xs text-muted"
+                  className="shrink font-sans-medium text-xs text-muted"
                 >
                   {area}
                 </Text>
@@ -104,7 +104,7 @@ export function RecipeCard({
       accessibilityRole="button"
       accessibilityLabel={`Open recipe ${title}`}
       onPress={onPress}
-      className="overflow-hidden rounded-2xl border border-border bg-surface"
+      className="overflow-hidden rounded-2xl border border-border bg-surface active:opacity-80"
     >
       <View className="relative h-44 w-full bg-surface-secondary">
         <Image
@@ -124,7 +124,7 @@ export function RecipeCard({
               event.stopPropagation();
               onToggleFavorite();
             }}
-            className="absolute top-2.5 right-2.5 min-h-11 min-w-11 items-center justify-center rounded-full border border-border bg-surface"
+            className="absolute top-2.5 right-2.5 min-h-11 min-w-11 items-center justify-center rounded-full border border-border bg-surface active:opacity-80"
           >
             <Heart
               size={20}

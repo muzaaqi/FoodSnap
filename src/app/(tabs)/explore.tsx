@@ -31,6 +31,7 @@ import {
 const DEFAULT_CATEGORY = 'All';
 const SEARCH_DEBOUNCE_MS = 350;
 const SKELETON_ROWS = ['row-1', 'row-2', 'row-3'] as const;
+const CATEGORY_SKELETON_KEYS = ['cat-1', 'cat-2', 'cat-3', 'cat-4'] as const;
 
 type ExploreGridItem =
   | { kind: 'meal'; key: string; meal: MealSummary }
@@ -46,21 +47,16 @@ export default function ExploreScreen() {
   const [debouncedQuery, setDebouncedQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState(DEFAULT_CATEGORY);
 
-  const [
-    accentForegroundValue,
-    dangerValue,
-    mutedValue,
-    warningSoftForegroundValue,
-  ] = useCSSVariable([
-    '--color-accent-foreground',
+  const [foregroundValue, dangerValue, mutedValue] = useCSSVariable([
+    '--color-foreground',
     '--color-danger',
     '--color-muted',
+  ]);
+  const [warningSoftForegroundValue] = useCSSVariable([
     '--color-warning-soft-foreground',
   ]);
-  const accentForegroundColor =
-    typeof accentForegroundValue === 'string'
-      ? accentForegroundValue
-      : undefined;
+  const foregroundColor =
+    typeof foregroundValue === 'string' ? foregroundValue : undefined;
   const dangerColor = typeof dangerValue === 'string' ? dangerValue : undefined;
   const mutedColor = typeof mutedValue === 'string' ? mutedValue : undefined;
   const warningColor =
@@ -171,10 +167,10 @@ export default function ExploreScreen() {
             accessibilityLabel="Surprise me with a random meal"
             disabled={isOffline || randomMealMutation.isPending}
             onPress={handleSurpriseMe}
-            className={`min-h-11 flex-row items-center gap-1.5 rounded-full px-4 ${
+            className={`min-h-11 flex-row items-center gap-1.5 rounded-full px-4 active:opacity-80 ${
               isOffline || randomMealMutation.isPending
                 ? 'bg-default opacity-60'
-                : 'bg-accent'
+                : 'border border-border bg-surface'
             }`}
           >
             <Shuffle
@@ -182,14 +178,14 @@ export default function ExploreScreen() {
               color={
                 isOffline || randomMealMutation.isPending
                   ? mutedColor
-                  : accentForegroundColor
+                  : foregroundColor
               }
             />
             <Text
-              className={`font-sans-bold text-xs ${
+              className={`font-sans-bold text-sm ${
                 isOffline || randomMealMutation.isPending
                   ? 'text-muted'
-                  : 'text-accent-foreground'
+                  : 'text-foreground'
               }`}
             >
               {randomMealMutation.isPending ? 'Loading...' : 'Surprise Me'}
@@ -221,26 +217,36 @@ export default function ExploreScreen() {
 
         {!isOffline && (
           <View className="pb-4">
-            <CategoryChips
-              categories={categoryNames}
-              selectedCategory={isSearching ? '' : selectedCategory}
-              onSelectCategory={handleSelectCategory}
-            />
+            {categoriesQuery.isLoading ? (
+              <SkeletonGroup
+                isLoading
+                variant="none"
+                className="flex-row gap-2 px-4"
+              >
+                <SkeletonGroup.Item className="h-11 w-16 rounded-full bg-surface-secondary" />
+                {CATEGORY_SKELETON_KEYS.map((skeletonKey) => (
+                  <SkeletonGroup.Item
+                    key={skeletonKey}
+                    className="h-11 w-24 rounded-full bg-surface-secondary"
+                  />
+                ))}
+              </SkeletonGroup>
+            ) : (
+              <CategoryChips
+                categories={categoryNames}
+                selectedCategory={isSearching ? '' : selectedCategory}
+                onSelectCategory={handleSelectCategory}
+              />
+            )}
           </View>
         )}
 
         {isOffline ? (
           <View className="flex-1 justify-between px-4 pb-4">
-            <View className="rounded-2xl bg-warning-soft px-4 py-3">
-              <Text className="font-sans-medium text-xs text-warning-soft-foreground">
-                No internet connection detected. Online discovery is paused.
-              </Text>
-            </View>
-
             <EmptyState
               icon={<WifiOff size={44} color={warningColor} />}
               title="You are offline"
-              description="Your saved recipes are still available in My Recipes."
+              description="Online discovery is paused. Your saved recipes are still available in My Recipes."
               primaryAction={{
                 label: 'Go to My Recipes',
                 onPress: () => router.push('/(tabs)'),

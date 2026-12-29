@@ -29,7 +29,7 @@ All color tokens are defined under `@layer theme` in `global.css` and switch aut
 | `--surface-tertiary` | `#ece2d3` | `#3a302a` | Pressed states, nested subtle containers (`bg-surface-tertiary`). |
 | `--overlay` | `#fffdf9` | `#2a221e` | Dialogs, confirmation sheets, menus (`bg-overlay`). |
 | `--foreground` | `#4a3b32` | `#f4ebe1` | Primary headings, body text, strong labels (`text-foreground`). |
-| `--muted` | `#857266` | `#b3a396` | Secondary metadata, subtitles, placeholders, attribution (`text-muted`). |
+| `--muted` | `#756256` | `#b3a396` | Secondary metadata, subtitles, placeholders, attribution (`text-muted`). |
 | `--default` | `#f0e7d8` | `#352b26` | Neutral secondary buttons and chips (`bg-default`). |
 | `--default-foreground` | `#4a3b32` | `#f4ebe1` | Text and icons on `--default`. |
 | `--accent` | `#6e8c6f` | `#86a687` | Primary CTAs, active filter chips, active tab state, focus rings (`bg-accent`, `text-accent`). |
@@ -51,8 +51,8 @@ All color tokens are defined under `@layer theme` in `global.css` and switch aut
 | --- | --- | --- | --- |
 | `foreground` on `background` | 9.9:1 | 14.7:1 | Passes AAA in both modes. |
 | `foreground` on `surface` | 10.5:1 | 13.2:1 | Passes AAA in both modes. |
-| `muted` on `surface` | 4.5:1 | 6.4:1 | Passes AA; preferred surface for muted captions. |
-| `muted` on `background` | 4.2:1 | 7.1:1 | Use `text-sm` (`14px`) or larger on light canvas; avoid tiny `11px` muted text. |
+| `muted` on `surface` | 5.7:1 | 6.4:1 | Passes AA; preferred surface for muted captions. |
+| `muted` on `background` | 5.3:1 | 7.1:1 | Passes AA for small captions and metadata on both modes. |
 | `default-foreground` on `default` | 8.7:1 | 11.7:1 | Passes AAA in both modes. |
 | `accent-foreground` on `accent` | 3.7:1 | 6.5:1 | Always use bold `15px–16px` (`font-sans-bold`) for light-mode primary buttons and chips. |
 | `success-foreground` on `success` | 3.9:1 | 6.5:1 | Prefer `bg-success-soft text-success-soft-foreground` for small status pills in light mode. |

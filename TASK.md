@@ -20,7 +20,7 @@ Complete **Phase 0 (Foundation)** first so all teammates branch from a working n
 | **Foundation** | Setup, tokens, DB migration wiring, theme persistence, tab/stack shell, shared UI primitives | `global.css`, `src/db/`, `src/store/`, `src/app/_layout.tsx`, `src/app/(tabs)/_layout.tsx`, `src/components/` | `feat/foundation-shell` | Pilot | Done |
 | **Slice 1: My Recipes** | Local SQLite CRUD service, sample seed data, Home screen (`My Recipes`) | `src/services/recipeService.ts`, `src/app/(tabs)/index.tsx` | `feat/my-recipes` | Member 1 | Done |
 | **Slice 2: Explore** | TheMealDB V1 API client, ingredient mapper, Explore screen (`Explore`) with offline handling | `src/services/mealDbService.ts`, `src/app/(tabs)/explore.tsx` | `feat/explore-themealdb` | Member 2 | Done |
-| **Slice 3: Add / Edit Recipe** | Camera/gallery picker, image compression & permanent storage, TanStack Form + Zod recipe editor | `src/services/imageStorage.ts`, `src/lib/validation.ts`, `src/app/recipe/form.tsx` | `feat/recipe-form-camera` | Member 3 | Todo |
+| **Slice 3: Add / Edit Recipe** | Camera/gallery picker, image compression & permanent storage, TanStack Form + Zod recipe editor | `src/services/imageStorage.ts`, `src/lib/validation.ts`, `src/app/recipe/form.tsx` | `feat/recipe-form-camera` | Member 3 | Done |
 | **Slice 4: Detail + Settings** | Unified Recipe Detail screen (local + online `lookup.php` preview + Save to My Recipes), Settings / About screen | `src/app/recipe/[id].tsx`, `src/app/(tabs)/settings.tsx` | `feat/detail-and-settings` | Member 4 / Pilot | Todo |
 
 ---
@@ -75,10 +75,10 @@ Create only shared components needed by two or more screens, following `DESIGN.m
 - [x] Implement `mapMealToRecipeInput(meal)` converting a full `lookup.php` response into a valid `createRecipe` payload preserving `idMeal`, `strMealThumb`, `strArea`, `strSource`, and `strYoutube`
 
 ### Slice 3 — Camera, Gallery and Permanent Image Storage (`src/services/imageStorage.ts`)
-- [ ] Implement `captureRecipePhoto()` requesting camera permission via `expo-image-picker`, returning structured status (`granted` | `denied` | `cancelled`) so the UI shows a calm fallback when denied
-- [ ] Implement `pickRecipePhotoFromGallery()` using `expo-image-picker` media library
-- [ ] Optionally resize/compress large camera photos via `expo-image-manipulator` (max width ~1400px, JPEG quality ~0.8) before copying to `Paths.document`
-- [ ] Verify `saveImagePermanently(tempUri)` and `deleteStoredImage(uri)` work reliably across app restarts using `expo-file-system` SDK 58 (`File`, `Directory`, `Paths`)
+- [x] Implement `captureRecipePhoto()` requesting camera permission via `expo-image-picker`, returning structured status (`granted` | `denied` | `cancelled`) so the UI shows a calm fallback when denied
+- [x] Implement `pickRecipePhotoFromGallery()` using `expo-image-picker` media library
+- [x] Optionally resize/compress large camera photos via `expo-image-manipulator` (max width ~1400px, JPEG quality ~0.8) before copying to `Paths.document`
+- [x] Verify `saveImagePermanently(tempUri)` and `deleteStoredImage(uri)` work reliably across app restarts using `expo-file-system` SDK 58 (`File`, `Directory`, `Paths`)
 
 ---
 
@@ -101,18 +101,18 @@ Create only shared components needed by two or more screens, following `DESIGN.m
 - [x] Persistent `TheMealDbAttribution` footer (`Recipe data and imagery: TheMealDB (https://www.themealdb.com/)`)
 
 ### Slice 3 — Screen 4: Add / Edit Recipe (`src/app/recipe/form.tsx`)
-- [ ] Support both Create mode (no `recipeId` param) and Edit mode (`recipeId` param pre-populating all fields from `getRecipe`)
-- [ ] Photo capture zone at top: `Take Photo` (camera primary), `Choose from Gallery` fallback, `expo-image` preview with `Replace` / `Remove` actions, and calm `bg-warning-soft` notice when camera permission is denied
-- [ ] Explicitly labeled full-width form fields using `@tanstack/react-form` + `recipeFormSchema` (Zod Standard Schema):
+- [x] Support both Create mode (no `recipeId` param) and Edit mode (`recipeId` param pre-populating all fields from `getRecipe`)
+- [x] Photo capture zone at top: `Take Photo` (camera primary), `Choose from Gallery` fallback, `expo-image` preview with `Replace` / `Remove` actions, and calm `bg-warning-soft` notice when camera permission is denied
+- [x] Explicitly labeled full-width form fields using `@tanstack/react-form` + `recipeFormSchema` (Zod Standard Schema):
   - `Title` (required, 3–80 chars)
   - `Category` (required, predefined category chip/selector)
   - `Cooking Time (minutes)` (required, integer 1–1440)
   - `Servings` (optional, positive integer, default 1)
   - `Ingredients` (required, >=1 non-empty item, dynamic add/remove rows with name + measure)
   - `Cooking Steps` (required, >=1 non-empty step, dynamic add/remove rows)
-- [ ] Inline `text-danger` validation errors directly under invalid fields; block submission while invalid
-- [ ] Persist photo permanently via `saveImagePermanently` before writing to SQLite; trigger `expo-haptics` success feedback and navigate back cleanly
-- [ ] Keyboard-safe scrolling (`KeyboardAvoidingView` + `ScrollView`) across small and large Android screens
+- [x] Inline `text-danger` validation errors directly under invalid fields; block submission while invalid
+- [x] Persist photo permanently via `saveImagePermanently` before writing to SQLite; trigger `expo-haptics` success feedback and navigate back cleanly
+- [x] Keyboard-safe scrolling (`KeyboardAvoidingView` + `ScrollView`) across small and large Android screens
 
 ### Slice 4 — Screen 3: Recipe Detail (`src/app/recipe/[id].tsx`)
 - [ ] Support both **Local Recipe** (`source=local` / numeric `id`) and **Online Preview** (`source=themealdb` / `idMeal`)
