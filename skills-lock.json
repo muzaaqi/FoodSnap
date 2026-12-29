@@ -34,6 +34,13 @@
       "skillPath": "plugins/expo/skills/expo-router/SKILL.md",
       "source": "expo/skills",
       "sourceType": "github"
+    },
+    "heroui-native": {
+      "commit": "da984d627d3a3d7f8f9fcdb0dee28b34d704d07c",
+      "computedHash": "b9550dc5d2ac217afd8c8e27700f3feeef151bf9207e1bb2ff2bd3a9042ed2b8",
+      "skillPath": "skills/heroui-native/SKILL.md",
+      "source": "heroui-inc/heroui",
+      "sourceType": "github"
     }
   },
   "version": 2

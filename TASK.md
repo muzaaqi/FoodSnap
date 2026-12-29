@@ -17,7 +17,7 @@ Complete **Phase 0 (Foundation)** first so all teammates branch from a working n
 
 | Slice | Scope | Primary Files | Suggested Branch | Owner | Status |
 | --- | --- | --- | --- | --- | --- |
-| **Foundation** | Setup, tokens, DB migration wiring, theme persistence, tab/stack shell, shared UI primitives | `global.css`, `src/db/`, `src/store/`, `src/app/_layout.tsx`, `src/app/(tabs)/_layout.tsx`, `src/components/` | `feat/foundation-shell` | Pilot | In Progress |
+| **Foundation** | Setup, tokens, DB migration wiring, theme persistence, tab/stack shell, shared UI primitives | `global.css`, `src/db/`, `src/store/`, `src/app/_layout.tsx`, `src/app/(tabs)/_layout.tsx`, `src/components/` | `feat/foundation-shell` | Pilot | Done |
 | **Slice 1: My Recipes** | Local SQLite CRUD service, sample seed data, Home screen (`My Recipes`) | `src/services/recipeService.ts`, `src/app/(tabs)/index.tsx` | `feat/my-recipes` | Member 1 | Todo |
 | **Slice 2: Explore** | TheMealDB V1 API client, ingredient mapper, Explore screen (`Explore`) with offline handling | `src/services/mealDbService.ts`, `src/app/(tabs)/explore.tsx` | `feat/explore-themealdb` | Member 2 | Todo |
 | **Slice 3: Add / Edit Recipe** | Camera/gallery picker, image compression & permanent storage, TanStack Form + Zod recipe editor | `src/services/imageStorage.ts`, `src/lib/validation.ts`, `src/app/recipe/form.tsx` | `feat/recipe-form-camera` | Member 3 | Todo |
@@ -36,18 +36,18 @@ Complete **Phase 0 (Foundation)** first so all teammates branch from a working n
 - [x] Generate FoodSnap Sketchy Soup icon suite (`icon.png`, Android adaptive & monochrome icons, `splash-icon.png`, `favicon.png`) and `recipe-placeholder.png`
 
 ### 0.2 App Shell, Providers and Persistence (Blocking Slices 1–4)
-- [ ] **Database migration gate in `src/app/_layout.tsx`:** Wire `useMigrations(db, migrations)` with a clean loading/error fallback before rendering screens
-- [ ] **React Query provider in `src/app/_layout.tsx`:** Wrap app with `QueryClientProvider` configured for mobile/offline-friendly retry and stale-time defaults
-- [ ] **Persisted theme preference in `src/store/useAppStore.ts`:** Persist `themePreference` (`system` | `light` | `dark`) via `expo-sqlite/kv-store` and sync active theme with Uniwind (`Uniwind.setTheme`) on startup and toggle
-- [ ] **Navigation shell (`src/app/(tabs)/_layout.tsx`):** Create 3-tab bottom navigation (`My Recipes`, `Explore`, `Settings`) using `@sketchyicons/react-native` icons, semantic Uniwind colors, and accessible tab labels; register stack routes for `recipe/[id]` and `recipe/form`
+- [x] **Database migration gate in `src/app/_layout.tsx`:** Wire `useMigrations(db, migrations)` with a clean loading/error fallback before rendering screens
+- [x] **React Query provider in `src/app/_layout.tsx`:** Wrap app with `QueryClientProvider` configured for mobile/offline-friendly retry and stale-time defaults
+- [x] **Persisted theme preference in `src/store/useAppStore.ts`:** Persist `themePreference` (`system` | `light` | `dark`) via `expo-sqlite/kv-store` and sync active theme with Uniwind (`Uniwind.setTheme`) on startup and toggle
+- [x] **Navigation shell (`src/app/(tabs)/_layout.tsx`):** Create 3-tab bottom navigation (`My Recipes`, `Explore`, `Settings`) using `@sketchyicons/react-native` icons, semantic Uniwind colors, and accessible tab labels; register stack routes for `recipe/[id]` and `recipe/form`
 
 ### 0.3 Shared UI Primitives (`src/components/`)
 Create only shared components needed by two or more screens, following `DESIGN.md`:
-- [ ] `src/components/RecipeCard.tsx`: `bg-surface` + `border-border` + `rounded-2xl` card with `expo-image` thumbnail (and warm placeholder), title (`font-display-medium`, `numberOfLines={2}`), category pill, cooking time (`tabular-nums`), source badge (`Local` / `TheMealDB`), and favorite toggle button (`44px+` target)
-- [ ] `src/components/CategoryChips.tsx`: Horizontal scrollable chip row with active `bg-accent text-accent-foreground` and inactive `bg-surface-secondary border-border` styling
-- [ ] `src/components/EmptyState.tsx`: Rendered directly on `bg-background` (no bordered card container), vertically and horizontally centered, sketchy icon above `font-display` title, concise helper line, and primary/secondary CTA buttons
-- [ ] `src/components/TheMealDbAttribution.tsx`: Subtle `bg-surface-secondary` attribution row displaying `Recipe data and imagery: TheMealDB (https://www.themealdb.com/)` with clickable `text-link` (paired with underline/icon)
-- [ ] `src/components/ConfirmDialog.tsx`: HeroUI Native `Dialog` confirmation modal for destructive actions (Delete Recipe, Reset Sample Data) — Expo Go compatible (no `BottomSheet`)
+- [x] `src/components/RecipeCard.tsx`: `bg-surface` + `border-border` + `rounded-2xl` card with `expo-image` thumbnail (and warm placeholder), title (`font-display-medium`, `numberOfLines={2}`), category pill, cooking time (`tabular-nums`), source badge (`Local` / `TheMealDB`), and favorite toggle button (`44px+` target)
+- [x] `src/components/CategoryChips.tsx`: Horizontal scrollable chip row with active `bg-accent text-accent-foreground` and inactive `bg-surface-secondary border-border` styling
+- [x] `src/components/EmptyState.tsx`: Rendered directly on `bg-background` (no bordered card container), vertically and horizontally centered, sketchy icon above `font-display` title, concise helper line, and primary/secondary CTA buttons
+- [x] `src/components/TheMealDbAttribution.tsx`: Subtle `bg-surface-secondary` attribution row displaying `Recipe data and imagery: TheMealDB (https://www.themealdb.com/)` with clickable `text-link` (paired with underline/icon)
+- [x] `src/components/ConfirmDialog.tsx`: HeroUI Native `Dialog` confirmation modal for destructive actions (Delete Recipe, Reset Sample Data) — Expo Go compatible (no `BottomSheet`)
 
 ---
 
