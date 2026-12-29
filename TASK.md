@@ -33,6 +33,7 @@ Complete **Phase 0 (Foundation)** first so all teammates branch from a working n
 - [x] Configure `global.css`, `metro.config.js`, `babel.config.js`, `drizzle.config.ts`, `eas.json`, `biome.json`, `app.json`, and `.gitignore` (`postinstall` -> `bun run typegen`)
 - [x] Generate initial Drizzle SQL migration (`src/db/drizzle/0000_soft_gorgon.sql`)
 - [x] Author and synchronize `PRODUCT.md`, `DESIGN.md`, `AGENTS.md`, `CLAUDE.md`, `TASK.md`, and `README.md`
+- [x] Generate FoodSnap Sketchy Soup icon suite (`icon.png`, Android adaptive & monochrome icons, `splash-icon.png`, `favicon.png`) and `recipe-placeholder.png`
 
 ### 0.2 App Shell, Providers and Persistence (Blocking Slices 1–4)
 - [ ] **Database migration gate in `src/app/_layout.tsx`:** Wire `useMigrations(db, migrations)` with a clean loading/error fallback before rendering screens

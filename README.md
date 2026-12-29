@@ -1,6 +1,12 @@
-# FoodSnap
+<p align="center">
+  <img src="assets/images/icon.png" width="96" height="96" alt="FoodSnap icon" />
+</p>
 
-An offline-first personal mobile recipe book with online recipe discovery. FoodSnap keeps home cooks and students from losing personal recipes across scattered chats, notes, and screenshots by storing recipes and camera-captured dish photos locally in SQLite while letting them discover and import meals from TheMealDB V1.
+<h1 align="center">FoodSnap</h1>
+
+<p align="center">
+  An offline-first personal mobile recipe book with online recipe discovery. FoodSnap keeps home cooks and students from losing personal recipes across scattered chats, notes, and screenshots by storing recipes and camera-captured dish photos locally in SQLite while letting them discover and import meals from TheMealDB V1.
+</p>
 
 <p align="center">
   <a href="https://expo.dev"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/Expo-SDK_58.svg?logo=expo&variant=secondary&size=sm&mode=dark" /><img src="https://shieldcn.dev/badge/Expo-SDK_58.svg?logo=expo&variant=secondary&size=sm&mode=light" alt="Expo SDK 58" /></picture></a>
