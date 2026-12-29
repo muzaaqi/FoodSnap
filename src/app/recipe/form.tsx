@@ -20,8 +20,9 @@ import {
   TextArea,
   TextField,
 } from 'heroui-native';
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  BackHandler,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -32,6 +33,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 import { CategoryChips } from '@/components/CategoryChips';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { EmptyState } from '@/components/EmptyState';
 import {
   createEmptyRecipeDraft,
@@ -104,7 +106,7 @@ export default function RecipeFormScreen() {
               accessibilityRole="button"
               accessibilityLabel="Go back"
               onPress={() => router.back()}
-              className="min-h-11 min-w-11 items-center justify-center self-start rounded-full border border-border bg-surface"
+              className="min-h-11 min-w-11 items-center justify-center self-start rounded-full border border-border bg-surface active:opacity-80"
             >
               <ArrowLeft size={20} color={foregroundColor} />
             </Pressable>
@@ -137,6 +139,15 @@ export default function RecipeFormScreen() {
   );
 }
 
+function RequiredFieldLabel({ label }: { label: string }) {
+  return (
+    <Text className="font-sans-semibold text-sm text-foreground">
+      {label}
+      <Text className="text-danger"> *</Text>
+    </Text>
+  );
+}
+
 type RecipeFormEditorProps = {
   initialDraft: RecipeFormDraft;
   editingRecipeId: number | null;
@@ -151,6 +162,7 @@ function RecipeFormEditor({
   const [photoNotice, setPhotoNotice] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [isPickingPhoto, setIsPickingPhoto] = useState(false);
+  const [isDiscardDialogOpen, setIsDiscardDialogOpen] = useState(false);
   const [ingredientKeys, setIngredientKeys] = useState<string[]>(() =>
     initialDraft.ingredients.map(
       (_ingredient, index) => `ingredient-init-${index}`,
@@ -231,6 +243,37 @@ function RecipeFormEditor({
     },
   });
 
+  const handleRequestBack = useCallback(() => {
+    if (saveMutation.isPending) {
+      return;
+    }
+    if (form.state.isDirty) {
+      setIsDiscardDialogOpen(true);
+      return;
+    }
+    router.back();
+  }, [form, saveMutation.isPending]);
+
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener(
+      'hardwareBackPress',
+      () => {
+        if (isDiscardDialogOpen) {
+          setIsDiscardDialogOpen(false);
+          return true;
+        }
+        if (form.state.isDirty && !saveMutation.isPending) {
+          setIsDiscardDialogOpen(true);
+          return true;
+        }
+        return false;
+      },
+    );
+    return () => {
+      subscription.remove();
+    };
+  }, [form, isDiscardDialogOpen, saveMutation.isPending]);
+
   const handleCapturePhoto = async () => {
     setPhotoNotice(null);
     setIsPickingPhoto(true);
@@ -282,8 +325,8 @@ function RecipeFormEditor({
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Go back"
-              onPress={() => router.back()}
-              className="min-h-11 min-w-11 items-center justify-center rounded-full border border-border bg-surface"
+              onPress={handleRequestBack}
+              className="min-h-11 min-w-11 items-center justify-center rounded-full border border-border bg-surface active:opacity-80"
             >
               <ArrowLeft size={20} color={foregroundColor} />
             </Pressable>
@@ -339,6 +382,8 @@ function RecipeFormEditor({
                           </Button>
                           <Button
                             variant="danger-soft"
+                            accessibilityRole="button"
+                            accessibilityLabel="Remove photo"
                             isDisabled={isPickingPhoto}
                             onPress={() => field.handleChange(null)}
                             className="min-h-11 rounded-2xl px-4"
@@ -416,9 +461,7 @@ function RecipeFormEditor({
                 const errorMessage = readFieldError(field.state.meta.errors);
                 return (
                   <View className="gap-2">
-                    <Text className="font-sans-semibold text-sm text-foreground">
-                      Category *
-                    </Text>
+                    <RequiredFieldLabel label="Category" />
                     <View className="-mx-4">
                       <CategoryChips
                         categories={availableCategories}
@@ -493,29 +536,7 @@ function RecipeFormEditor({
                 const listError = readFieldError(field.state.meta.errors);
                 return (
                   <View className="gap-3">
-                    <View className="flex-row items-center justify-between">
-                      <Text className="font-sans-semibold text-sm text-foreground">
-                        Ingredients *
-                      </Text>
-                      <Pressable
-                        accessibilityRole="button"
-                        accessibilityLabel="Add ingredient"
-                        onPress={() => {
-                          setIngredientKeys((current) => [
-                            ...current,
-                            `ingredient-${nextKeyId}`,
-                          ]);
-                          setNextKeyId((current) => current + 1);
-                          field.pushValue({ name: '', measure: '' });
-                        }}
-                        className="min-h-11 flex-row items-center gap-1 rounded-full bg-surface-secondary px-3"
-                      >
-                        <Plus size={14} color={foregroundColor} />
-                        <Text className="font-sans-semibold text-xs text-foreground">
-                          Add
-                        </Text>
-                      </Pressable>
-                    </View>
+                    <RequiredFieldLabel label="Ingredients" />
 
                     {field.state.value.map((ingredient, index) => (
                       <View
@@ -575,7 +596,7 @@ function RecipeFormEditor({
                               );
                               field.removeValue(index);
                             }}
-                            className="min-h-11 min-w-11 items-center justify-center rounded-2xl bg-danger-soft"
+                            className="min-h-11 min-w-11 items-center justify-center rounded-2xl bg-danger-soft active:opacity-80"
                           >
                             <Trash2 size={16} color={dangerColor} />
                           </Pressable>
@@ -588,6 +609,25 @@ function RecipeFormEditor({
                         {listError}
                       </Text>
                     )}
+
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel="Add ingredient"
+                      onPress={() => {
+                        setIngredientKeys((current) => [
+                          ...current,
+                          `ingredient-${nextKeyId}`,
+                        ]);
+                        setNextKeyId((current) => current + 1);
+                        field.pushValue({ name: '', measure: '' });
+                      }}
+                      className="min-h-11 flex-row items-center justify-center gap-1.5 rounded-2xl border border-border bg-surface-secondary px-4 active:opacity-80"
+                    >
+                      <Plus size={16} color={foregroundColor} />
+                      <Text className="font-sans-semibold text-sm text-foreground">
+                        Add Ingredient
+                      </Text>
+                    </Pressable>
                   </View>
                 );
               }}
@@ -598,29 +638,7 @@ function RecipeFormEditor({
                 const listError = readFieldError(field.state.meta.errors);
                 return (
                   <View className="gap-3">
-                    <View className="flex-row items-center justify-between">
-                      <Text className="font-sans-semibold text-sm text-foreground">
-                        Cooking Steps *
-                      </Text>
-                      <Pressable
-                        accessibilityRole="button"
-                        accessibilityLabel="Add cooking step"
-                        onPress={() => {
-                          setStepKeys((current) => [
-                            ...current,
-                            `step-${nextKeyId}`,
-                          ]);
-                          setNextKeyId((current) => current + 1);
-                          field.pushValue('');
-                        }}
-                        className="min-h-11 flex-row items-center gap-1 rounded-full bg-surface-secondary px-3"
-                      >
-                        <Plus size={14} color={foregroundColor} />
-                        <Text className="font-sans-semibold text-xs text-foreground">
-                          Add
-                        </Text>
-                      </Pressable>
-                    </View>
+                    <RequiredFieldLabel label="Cooking Steps" />
 
                     {field.state.value.map((_step, index) => (
                       <View
@@ -668,7 +686,7 @@ function RecipeFormEditor({
                               );
                               field.removeValue(index);
                             }}
-                            className="mt-1 min-h-11 min-w-11 items-center justify-center rounded-2xl bg-danger-soft"
+                            className="mt-1 min-h-11 min-w-11 items-center justify-center rounded-2xl bg-danger-soft active:opacity-80"
                           >
                             <Trash2 size={16} color={dangerColor} />
                           </Pressable>
@@ -681,6 +699,25 @@ function RecipeFormEditor({
                         {listError}
                       </Text>
                     )}
+
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel="Add cooking step"
+                      onPress={() => {
+                        setStepKeys((current) => [
+                          ...current,
+                          `step-${nextKeyId}`,
+                        ]);
+                        setNextKeyId((current) => current + 1);
+                        field.pushValue('');
+                      }}
+                      className="min-h-11 flex-row items-center justify-center gap-1.5 rounded-2xl border border-border bg-surface-secondary px-4 active:opacity-80"
+                    >
+                      <Plus size={16} color={foregroundColor} />
+                      <Text className="font-sans-semibold text-sm text-foreground">
+                        Add Step
+                      </Text>
+                    </Pressable>
                   </View>
                 );
               }}
@@ -712,6 +749,20 @@ function RecipeFormEditor({
           </ScrollView>
         </KeyboardAvoidingView>
       </SafeAreaView>
+
+      <ConfirmDialog
+        isOpen={isDiscardDialogOpen}
+        title="Discard changes?"
+        description="You have unsaved changes. Leaving now will lose your draft."
+        confirmLabel="Discard"
+        cancelLabel="Keep Editing"
+        isDestructive
+        onConfirm={() => {
+          setIsDiscardDialogOpen(false);
+          router.back();
+        }}
+        onClose={() => setIsDiscardDialogOpen(false)}
+      />
     </View>
   );
 }

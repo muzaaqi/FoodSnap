@@ -25,7 +25,7 @@ export function CategoryChips({
             accessibilityRole="button"
             accessibilityState={{ selected: isSelected }}
             onPress={() => onSelectCategory(category)}
-            className={`min-h-11 justify-center rounded-full px-4 ${
+            className={`min-h-11 justify-center rounded-full px-4 active:opacity-80 ${
               isSelected
                 ? 'bg-accent'
                 : 'border border-border bg-surface-secondary'

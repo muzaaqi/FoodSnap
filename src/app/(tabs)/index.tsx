@@ -19,7 +19,6 @@ import {
 } from '@/services/recipeService';
 import { useAppStore } from '@/store/useAppStore';
 
-const FILTER_CATEGORIES = ['All', 'Favorites', ...RECIPE_CATEGORIES] as const;
 const SKELETON_PLACEHOLDERS = ['first', 'second', 'third'] as const;
 
 export default function MyRecipesScreen() {
@@ -65,6 +64,19 @@ export default function MyRecipesScreen() {
     },
   });
 
+  const filterCategories = useMemo(() => {
+    const categories: string[] = ['All', 'Favorites', ...RECIPE_CATEGORIES];
+    const seen = new Set(categories);
+    for (const recipe of allRecipes) {
+      const trimmed = recipe.category.trim();
+      if (trimmed.length > 0 && !seen.has(trimmed)) {
+        seen.add(trimmed);
+        categories.push(trimmed);
+      }
+    }
+    return categories;
+  }, [allRecipes]);
+
   const filteredRecipes = useMemo(
     () =>
       filterRecipes(allRecipes, {
@@ -102,7 +114,7 @@ export default function MyRecipesScreen() {
             accessibilityRole="button"
             accessibilityLabel="Add recipe"
             onPress={() => router.push('/recipe/form')}
-            className="min-h-11 min-w-11 items-center justify-center rounded-full bg-accent"
+            className="min-h-11 min-w-11 items-center justify-center rounded-full bg-accent active:opacity-80"
           >
             <Plus size={20} color={accentForegroundColor} />
           </Pressable>
@@ -120,7 +132,7 @@ export default function MyRecipesScreen() {
 
         <View className="pb-4">
           <CategoryChips
-            categories={FILTER_CATEGORIES}
+            categories={filterCategories}
             selectedCategory={selectedCategory}
             onSelectCategory={setSelectedCategory}
           />
