@@ -13,12 +13,20 @@ import {
   Nunito_700Bold,
   Nunito_800ExtraBold,
 } from '@expo-google-fonts/nunito';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
 import { HeroUINativeProvider } from 'heroui-native';
 import { useEffect } from 'react';
+import { Text, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { useUniwind } from 'uniwind';
+import { db } from '@/db/client';
+import migrations from '@/db/drizzle/migrations';
+import { queryClient } from '@/lib/queryClient';
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -34,26 +42,50 @@ export default function RootLayout() {
     Nunito_700Bold,
     Nunito_800ExtraBold,
   });
+  const { success: migrationsReady, error: migrationError } = useMigrations(
+    db,
+    migrations,
+  );
+  const { theme } = useUniwind();
+
+  const isFontsDone = fontsLoaded || Boolean(fontError);
+  const isMigrationsDone = migrationsReady || Boolean(migrationError);
 
   useEffect(() => {
-    if (fontsLoaded || fontError) {
+    if (isFontsDone && isMigrationsDone) {
       void SplashScreen.hideAsync();
     }
-  }, [fontsLoaded, fontError]);
+  }, [isFontsDone, isMigrationsDone]);
 
-  if (!fontsLoaded && !fontError) {
+  if (!isFontsDone || !isMigrationsDone) {
     return null;
+  }
+
+  if (migrationError) {
+    return (
+      <View className="flex-1 items-center justify-center bg-background px-6">
+        <Text className="font-display text-xl text-foreground">
+          Database setup failed
+        </Text>
+        <Text className="mt-2 text-center font-sans text-sm text-muted">
+          {migrationError.message}
+        </Text>
+      </View>
+    );
   }
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <HeroUINativeProvider>
-        <Stack
-          screenOptions={{
-            headerShown: false,
-          }}
-        />
-      </HeroUINativeProvider>
+      <QueryClientProvider client={queryClient}>
+        <HeroUINativeProvider>
+          <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
+          <Stack screenOptions={{ headerShown: false }}>
+            <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="recipe/[id]" />
+            <Stack.Screen name="recipe/form" />
+          </Stack>
+        </HeroUINativeProvider>
+      </QueryClientProvider>
     </GestureHandlerRootView>
   );
 }
