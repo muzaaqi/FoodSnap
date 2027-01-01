@@ -8,7 +8,11 @@ import {
   type RecipeSource,
   toRecipe,
 } from '@/lib/recipeMappers';
-import { type RecipeFormValues, recipeFormSchema } from '@/lib/validation';
+import {
+  mealDbImportSchema,
+  type RecipeFormValues,
+  recipeFormSchema,
+} from '@/lib/validation';
 import { deleteStoredImage } from '@/services/imageStorage';
 
 export type CreateRecipeInput = RecipeFormValues & {
@@ -157,7 +161,9 @@ export async function getRecipeByExternalId(
 }
 
 export async function createRecipe(input: CreateRecipeInput): Promise<Recipe> {
-  const parsed = recipeFormSchema.parse(input);
+  const recipeSchema =
+    input.source === 'themealdb' ? mealDbImportSchema : recipeFormSchema;
+  const parsed = recipeSchema.parse(input);
   const timestamp = Date.now();
 
   const [insertedRow] = await db

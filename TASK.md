@@ -115,13 +115,13 @@ Create only shared components needed by two or more screens, following `DESIGN.m
 - [x] Keyboard-safe scrolling (`KeyboardAvoidingView` + `ScrollView`) across small and large Android screens
 
 ### Slice 4 — Screen 3: Recipe Detail (`src/app/recipe/[id].tsx`)
-- [ ] Support both **Local Recipe** (`source=local` / numeric `id`) and **Online Preview** (`source=themealdb` / `idMeal`)
-- [ ] For Online Previews: always fetch full details via `lookup.php?i={idMeal}` (never render partial `filter.php` summaries), show loading skeleton and offline/error retry fallback
-- [ ] Full-width dish photo (`expo-image`, `contentFit="cover"`) with warm `bg-surface-secondary` placeholder if missing
-- [ ] Header metadata: title (`font-display text-2xl`), category pill, cuisine/area badge (when present), cooking time & servings (`tabular-nums`, for local recipes)
-- [ ] Structured **Ingredients** section (interactive tap-to-check while cooking, `border-separator` dividers) and numbered **Cooking Steps / Instructions**
-- [ ] **Online Preview Actions:** Primary `Save to My Recipes` CTA (imports full mapped data into SQLite, shows saved confirmation / prevents duplicate or navigates to saved local copy), clickable TheMealDB source link (`https://www.themealdb.com/meal/{idMeal}`), optional YouTube/source links via `expo-web-browser` or `Linking`, and `TheMealDbAttribution`
-- [ ] **Local Recipe Actions:** Toggle Favorite (with `expo-haptics`), `Edit Recipe` (navigates to `recipe/form?recipeId=...`), `Delete Recipe` (gated by `ConfirmDialog`, deletes row + stored image, returns to `My Recipes`), plus `TheMealDbAttribution` when `recipe.source === 'themealdb'`
+- [x] Support both **Local Recipe** (`source=local` / numeric `id`) and **Online Preview** (`source=themealdb` / `idMeal`)
+- [x] For Online Previews: always fetch full details via `lookup.php?i={idMeal}` (never render partial `filter.php` summaries), show loading skeleton and offline/error retry fallback
+- [x] Full-width dish photo (`expo-image`, `contentFit="cover"`) with warm `bg-surface-secondary` placeholder if missing
+- [x] Header metadata: title (`font-display text-2xl`), category pill, cuisine/area badge (when present), cooking time & servings (`tabular-nums`, for local recipes)
+- [x] Structured **Ingredients** section (interactive tap-to-check while cooking, `border-separator` dividers) and numbered **Cooking Steps / Instructions**
+- [x] **Online Preview Actions:** Primary `Save to My Recipes` CTA (imports full mapped data into SQLite, shows saved confirmation / prevents duplicate or navigates to saved local copy), clickable TheMealDB source link (`https://www.themealdb.com/meal/{idMeal}`), optional YouTube/source links via `expo-web-browser` or `Linking`, and `TheMealDbAttribution`
+- [x] **Local Recipe Actions:** Toggle Favorite (with `expo-haptics`), `Edit Recipe` (navigates to `recipe/form?recipeId=...`), `Delete Recipe` (gated by `ConfirmDialog`, deletes row + stored image, returns to `My Recipes`), plus `TheMealDbAttribution` when `recipe.source === 'themealdb'`
 
 ### Slice 4 — Screen 5: Settings / About (`src/app/(tabs)/settings.tsx`)
 - [ ] Grouped settings cards (`bg-surface`, `border-border`, `border-separator` dividers)
@@ -172,4 +172,5 @@ Create only shared components needed by two or more screens, following `DESIGN.m
 
 ## Done Log
 
+- **2026-12-30:** Completed Slice 4 Screen 3 — unified local and TheMealDB recipe details, including import deduplication, cooking checklist, local actions, source links, and loading/offline/error states.
 - **2026-12-29:** Completed Phase 0.1 — Expo SDK 58 + Bun setup, Expo Go compatible dependencies, Uniwind + HeroUI Native Light/Dark theme tokens in `global.css`, Drizzle SQLite initial migration (`0000_soft_gorgon.sql`), Biome v2 setup, EAS APK config (`eas.json`), `.gitignore` team guardrails, and full documentation suite (`PRODUCT.md`, `DESIGN.md`, `AGENTS.md`, `CLAUDE.md`, `TASK.md`, `README.md`).

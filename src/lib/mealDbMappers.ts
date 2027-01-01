@@ -1,3 +1,4 @@
+import { normalizeRecipeSteps } from '@/lib/recipeMappers';
 import type { IngredientItem } from '@/lib/validation';
 import type { CreateRecipeInput } from '@/services/recipeService';
 
@@ -84,10 +85,19 @@ export function parseInstructions(
     return [];
   }
 
-  return rawInstructions
-    .split(/\r?\n+/)
-    .map((line) => line.trim())
-    .filter((line) => line.length > 0);
+  const cleanedInstructions = rawInstructions
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/(?:p|li|div)\s*>/gi, '\n')
+    .replace(/<li\b[^>]*>/gi, '')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>');
+
+  return normalizeRecipeSteps([cleanedInstructions]);
 }
 
 export function mapRawMealToSummary(
@@ -141,24 +151,14 @@ export function mapMealToRecipeInput(meal: MealDetail): CreateRecipeInput {
       ? 'Untitled Recipe'
       : trimmedTitle.slice(0, MAX_RECIPE_TITLE_LENGTH).trim();
 
-  const ingredients =
-    meal.ingredients.length > 0
-      ? meal.ingredients
-      : [{ name: 'See recipe instructions', measure: '' }];
-
-  const steps =
-    meal.steps.length > 0
-      ? meal.steps
-      : ['Follow the preparation notes from TheMealDB.'];
-
   return {
     title: normalizedTitle,
     category: meal.category.trim() || 'Other',
     area: meal.area,
     cookingTime: DEFAULT_IMPORT_COOKING_TIME,
     servings: DEFAULT_IMPORT_SERVINGS,
-    ingredients,
-    steps,
+    ingredients: meal.ingredients,
+    steps: meal.steps,
     imageUri: meal.imageUri,
     source: 'themealdb',
     externalId: meal.idMeal,
