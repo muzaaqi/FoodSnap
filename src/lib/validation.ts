@@ -38,5 +38,10 @@ export const recipeFormSchema = z.object({
   imageUri: z.string().nullable().optional(),
 });
 
+export const mealDbImportSchema = recipeFormSchema.extend({
+  ingredients: z.array(ingredientSchema),
+  steps: z.array(z.string().trim().min(1, 'Step cannot be empty')),
+});
+
 export type IngredientItem = z.infer<typeof ingredientSchema>;
 export type RecipeFormValues = z.infer<typeof recipeFormSchema>;
