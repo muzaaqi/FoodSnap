@@ -28,6 +28,32 @@ export type RecipeListFilters = {
   favoritesOnly?: boolean;
 };
 
+const RECIPE_STEP_SEPARATOR =
+  /\r?\n+|(?<=[.!?])\s+(?=(?:step\s+\d+(?:\s*[:.)-]|\s+)|\d+[.)](?!\d)))/i;
+
+export function normalizeRecipeStep(step: string): string {
+  const trimmedStep = step.trim();
+  if (/^\d+$/.test(trimmedStep)) {
+    return '';
+  }
+
+  return trimmedStep
+    .replace(
+      /^(?:(?:step\s+\d+(?:\s*[:.)-]\s*|\s+|$))|(?:\d+[.)](?!\d)\s*)|(?:[*•]\s*)|(?:-\s+))+/i,
+      '',
+    )
+    .trim();
+}
+
+export function normalizeRecipeSteps(steps: readonly string[]): string[] {
+  return steps.flatMap((step) =>
+    step
+      .split(RECIPE_STEP_SEPARATOR)
+      .map(normalizeRecipeStep)
+      .filter((instruction) => instruction.length > 0),
+  );
+}
+
 export function parseIngredientsJson(rawJson: string): IngredientItem[] {
   try {
     const parsed: unknown = JSON.parse(rawJson);

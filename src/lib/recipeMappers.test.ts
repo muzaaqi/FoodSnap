@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import {
   filterRecipes,
+  normalizeRecipeStep,
+  normalizeRecipeSteps,
   parseIngredientsJson,
   parseStepsJson,
   toRecipe,
@@ -28,6 +30,34 @@ describe('recipeMappers', () => {
       parseStepsJson(JSON.stringify([' Boil water ', '', 'Serve'])),
     ).toEqual(['Boil water', 'Serve']);
     expect(parseStepsJson('not-json')).toEqual([]);
+  });
+
+  test('normalizeRecipeStep removes duplicate step labels and keeps the instruction text', () => {
+    expect(normalizeRecipeStep('1.For the caramel place sugar in a pan.')).toBe(
+      'For the caramel place sugar in a pan.',
+    );
+    expect(normalizeRecipeStep('Step 1: 1.*Cook the onions.')).toBe(
+      'Cook the onions.',
+    );
+    expect(normalizeRecipeStep('2)Add the vegetables.')).toBe(
+      'Add the vegetables.',
+    );
+    expect(normalizeRecipeStep('step 1')).toBe('');
+    expect(normalizeRecipeStep('2')).toBe('');
+    expect(normalizeRecipeStep('1.5 cups of milk')).toBe('1.5 cups of milk');
+  });
+
+  test('normalizeRecipeSteps separates numbered instructions stored in one local step', () => {
+    expect(
+      normalizeRecipeSteps([
+        '1.For the caramel melt the sugar. 2.Preheat the oven.',
+        '3.Heat the milk.',
+      ]),
+    ).toEqual([
+      'For the caramel melt the sugar.',
+      'Preheat the oven.',
+      'Heat the milk.',
+    ]);
   });
 
   test('toRecipe maps a SQLite RecipeRow into a typed Recipe', () => {

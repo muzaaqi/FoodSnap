@@ -67,6 +67,8 @@ example
 /ios
 /android
 # @generated expo skills start
-.agents/skills/expo-sqlite
+.claude/skills/devtools-bidirectional
+.claude/skills/devtools-event-client
+.claude/skills/devtools-instrumentation
 .claude/skills/expo-sqlite
 # @generated expo skills end
